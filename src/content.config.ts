@@ -7,7 +7,6 @@ const home = defineCollection({
   schema: z.object({
     title: z.string(),
     intro: z.string(),
-    about: z.string(),
     contact: z.object({
       email: z.string().email(),
       github: z.string().url(),

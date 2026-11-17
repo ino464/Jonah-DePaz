@@ -1,7 +1,6 @@
 ---
 title: Jonah DePaz
-intro: I’m a Computer Science student at Cal Poly San Luis Obispo who builds thoughtful software at the intersection of AI, collaboration, and community.
-about: I enjoy turning ambitious ideas into genuinely useful projects. I am also extremely curious as to where AI will lead us; it's an excited future ahead of us. 
+intro: I enjoy turning ambitious ideas into genuinely useful projects. Also extremely curious as to where AI will lead us; it's an exciting future ahead of us.
 contact:
   email: jonahqdepaz@gmail.com
   github: https://github.com/ino464

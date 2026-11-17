@@ -46,6 +46,7 @@ const path = Astro.url.pathname;
         const completeIntro = () => {
           document.body.classList.add('intro-complete');
           intro?.remove();
+          window.dispatchEvent(new CustomEvent('site:intro-complete'));
         };
 
         const moveToWordmark = () => {
