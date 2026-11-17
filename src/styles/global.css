@@ -30,13 +30,11 @@ a { color: inherit; }
 }
 
 .wordmark {
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.08em;
+  font-size: 1rem;
+  font-weight: 720;
+  letter-spacing: -0.045em;
   text-decoration: none;
 }
-
-.wordmark span { color: var(--ink-soft); }
 
 nav { display: flex; gap: 1.25rem; }
 
@@ -51,6 +49,43 @@ nav a:hover,
 nav a[aria-current="page"] { color: var(--ink); }
 
 :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 4px; }
+
+.site-intro {
+  align-items: center;
+  background: var(--paper);
+  display: flex;
+  font-size: clamp(2.8rem, 8vw, 6rem);
+  font-weight: 720;
+  inset: 0;
+  justify-content: center;
+  letter-spacing: -0.075em;
+  position: fixed;
+  z-index: 10;
+}
+
+.site-intro-name { display: inline-block; transform-origin: left top; }
+
+.site-intro-cursor {
+  animation: blink 750ms steps(1) infinite;
+  color: var(--ink-soft);
+  display: inline-block;
+  font-weight: 400;
+  margin-left: 0.08em;
+}
+
+html.js body.has-intro .site-header,
+html.js body.has-intro main { opacity: 0; }
+
+html.js body.has-intro .site-header { pointer-events: none; }
+
+html.js body.intro-complete .site-header,
+html.js body.intro-complete main { opacity: 1; transition: opacity 250ms ease; }
+
+html.js body.intro-complete .site-header { pointer-events: auto; }
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
 
 @media (max-width: 40rem) {
   .site-header { padding: 1rem 1.1rem; }

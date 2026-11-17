@@ -3,10 +3,11 @@ import '../styles/global.css';
 
 interface Props {
   description: string;
+  showIntro?: boolean;
   title: string;
 }
 
-const { description, title } = Astro.props;
+const { description, showIntro = false, title } = Astro.props;
 const path = Astro.url.pathname;
 ---
 
@@ -18,15 +19,71 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fcfcfb" />
     <title>{title}</title>
+    {showIntro && <script is:inline>document.documentElement.classList.add('js');</script>}
   </head>
-  <body>
+  <body class:list={{ 'has-intro': showIntro }}>
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Jonah DePaz home">JD<span>.</span></a>
+      <a class="wordmark" href="/" aria-label="Jonah DePaz home">Jonah DePaz</a>
       <nav aria-label="Main navigation">
         <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
         <a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>Projects</a>
       </nav>
     </header>
     <slot />
+    {showIntro && (
+      <div class="site-intro" aria-hidden="true" data-site-intro>
+        <span class="site-intro-name" data-intro-name></span><span class="site-intro-cursor">_</span>
+      </div>
+    )}
+    {showIntro && (
+      <script>
+        const intro = document.querySelector<HTMLElement>('[data-site-intro]');
+        const introName = document.querySelector<HTMLElement>('[data-intro-name]');
+        const wordmark = document.querySelector<HTMLElement>('.wordmark');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const name = 'Jonah DePaz';
+
+        const completeIntro = () => {
+          document.body.classList.add('intro-complete');
+          intro?.remove();
+        };
+
+        const moveToWordmark = () => {
+          if (!intro || !introName || !wordmark) return completeIntro();
+
+          const start = introName.getBoundingClientRect();
+          const end = wordmark.getBoundingClientRect();
+          const translateX = end.left - start.left;
+          const translateY = end.top - start.top;
+          const scale = end.width / start.width;
+
+          introName.animate(
+            [
+              { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+              { transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`, opacity: 1 },
+            ],
+            { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
+          ).finished.then(completeIntro);
+        };
+
+        if (reducedMotion) {
+          if (introName) introName.textContent = name;
+          completeIntro();
+        } else {
+          let index = 0;
+          const type = () => {
+            if (!introName) return;
+            introName.textContent = name.slice(0, index);
+            index += 1;
+            if (index <= name.length) {
+              window.setTimeout(type, 95);
+            } else {
+              window.setTimeout(moveToWordmark, 380);
+            }
+          };
+          type();
+        }
+      </script>
+    )}
   </body>
 </html>
