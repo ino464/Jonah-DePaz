@@ -63,7 +63,7 @@ const path = Astro.url.pathname;
               { transform: 'translate(0, 0) scale(1)', opacity: 1 },
               { transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`, opacity: 1 },
             ],
-            { duration: 650, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
+            { duration: 400, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
           ).finished.then(completeIntro);
         };
 
@@ -77,9 +77,9 @@ const path = Astro.url.pathname;
             introName.textContent = name.slice(0, index);
             index += 1;
             if (index <= name.length) {
-              window.setTimeout(type, 95);
+              window.setTimeout(type, 55);
             } else {
-              window.setTimeout(moveToWordmark, 380);
+              window.setTimeout(moveToWordmark, 120);
             }
           };
           type();

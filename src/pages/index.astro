@@ -16,15 +16,15 @@ if (!home) {
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="eyebrow">Computer Science student @ Cal Poly SLO</p>
+        <p class="eyebrow" data-hero-eyebrow>Computer Science student @ Cal Poly SLO</p>
         <h1 id="page-title" aria-label="Hi, I’m Jonah." data-typing-heading>
           <span aria-hidden="true" data-typed-greeting>Hi, I’m </span><em aria-hidden="true" data-typed-name>Jonah.</em><span class="typing-cursor" aria-hidden="true">_</span>
         </h1>
         <p class="hero-intro" data-hero-intro>
-          <span class="intro-command" aria-hidden="true" data-intro-command>print("introduction")<span class="typing-cursor">_</span></span>
+          <span class="intro-command" aria-hidden="true" data-intro-command>print(introduction)<span class="typing-cursor">_</span></span>
           <span class="intro-text" data-intro-text>{home.data.intro}</span>
         </p>
-        <div class="hero-actions">
+        <div class="hero-actions" data-hero-actions>
           <a class="button button-primary" href="#featured-projects">See my work <span aria-hidden="true">↓</span></a>
           <a class="text-link" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
         </div>
@@ -67,6 +67,8 @@ if (!home) {
       </div>
     </section>
   </main>
+  <div class="action-selection" aria-hidden="true" data-eyebrow-selection><span>↖</span></div>
+  <div class="action-selection" aria-hidden="true" data-action-selection><span>↖</span></div>
 </BaseLayout>
 
 <script>
@@ -75,24 +77,91 @@ if (!home) {
   const name = document.querySelector<HTMLElement>('[data-typed-name]');
   const heroIntro = document.querySelector<HTMLElement>('[data-hero-intro]');
   const introCommand = document.querySelector<HTMLElement>('[data-intro-command]');
+  const heroEyebrow = document.querySelector<HTMLElement>('[data-hero-eyebrow]');
+  const heroActions = document.querySelector<HTMLElement>('[data-hero-actions]');
+  const eyebrowSelection = document.querySelector<HTMLElement>('[data-eyebrow-selection]');
+  const actionSelection = document.querySelector<HTMLElement>('[data-action-selection]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const commandText = introCommand?.childNodes[0]?.textContent ?? '';
+
+  if (introCommand && !reducedMotion) {
+    introCommand.childNodes[0]!.textContent = '';
+  }
+
+  const revealWithSelection = (
+    selection: HTMLElement | null,
+    targets: HTMLElement[],
+    reveal: () => void,
+  ) => {
+    if (reducedMotion || !selection || targets.length === 0) {
+      reveal();
+      return;
+    }
+
+    const bounds = targets.map((target) => target.getBoundingClientRect());
+    const padding = 6;
+    const left = Math.min(...bounds.map((bound) => bound.left)) - padding;
+    const top = Math.min(...bounds.map((bound) => bound.top)) - padding;
+    const right = Math.max(...bounds.map((bound) => bound.right)) + padding;
+    const bottom = Math.max(...bounds.map((bound) => bound.bottom)) + padding;
+    const width = right - left;
+    const height = bottom - top;
+
+    selection.style.left = `${left}px`;
+    selection.style.top = `${top}px`;
+    selection.classList.add('is-active');
+
+    const selectionAnimation = selection.animate(
+      [
+        { width: '12px', height: '12px' },
+        { width: `${width}px`, height: `${height}px` },
+      ],
+      { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' },
+    );
+    const cursor = selection.querySelector<HTMLElement>('span');
+    const cursorAnimation = cursor?.animate(
+      [
+        { transform: 'translate(0, 0)' },
+        { transform: `translate(${width - 12}px, ${height - 12}px)` },
+      ],
+      { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' },
+    );
+
+    Promise.all([selectionAnimation.finished, cursorAnimation?.finished]).then(() => {
+      selection.classList.add('is-released');
+      reveal();
+      window.setTimeout(() => selection.remove(), 130);
+    });
+  };
+
+  const revealEyebrow = () => {
+    revealWithSelection(eyebrowSelection, heroEyebrow ? [heroEyebrow] : [], () => {
+      heroEyebrow?.classList.add('eyebrow-ready');
+    });
+  };
+
+  const revealActions = () => {
+    const actions = heroActions ? [...heroActions.querySelectorAll<HTMLElement>('a')] : [];
+    revealWithSelection(actionSelection, actions, () => {
+      heroActions?.classList.add('actions-ready');
+    });
+  };
 
   const typeIntroduction = () => {
     if (!heroIntro || !introCommand) return;
-    const commandText = introCommand.childNodes[0]?.textContent ?? '';
-    introCommand.childNodes[0]!.textContent = '';
+    heroIntro.classList.add('intro-command-active');
     let index = 0;
 
     const type = () => {
       index += 1;
       introCommand.childNodes[0]!.textContent = commandText.slice(0, index);
       if (index < commandText.length) {
-        window.setTimeout(type, 55);
+        window.setTimeout(type, 28);
       } else {
         window.setTimeout(() => {
           introCommand.classList.add('is-complete');
           heroIntro.classList.add('intro-text-ready');
-        }, 450);
+        }, 140);
       }
     };
 
@@ -115,9 +184,7 @@ if (!home) {
         name.textContent = fullText.slice(greetingText.length, index);
 
         if (index < fullText.length) {
-          window.setTimeout(type, 85);
-        } else {
-          window.dispatchEvent(new CustomEvent('hero:heading-complete'));
+          window.setTimeout(type, 40);
         }
       };
 
@@ -136,15 +203,24 @@ if (!home) {
       observer.observe(heading);
     };
 
-    if (document.body.classList.contains('intro-complete')) {
+    const startHeroAnimations = () => {
       observeHeading();
+      window.setTimeout(revealEyebrow, 320);
+      window.setTimeout(typeIntroduction, 360);
+      window.setTimeout(revealActions, 410);
+    };
+
+    if (document.body.classList.contains('intro-complete')) {
+      startHeroAnimations();
     } else {
-      window.addEventListener('site:intro-complete', observeHeading, { once: true });
+      window.addEventListener('site:intro-complete', startHeroAnimations, { once: true });
     }
   }
 
-  if (!reducedMotion) {
-    window.addEventListener('hero:heading-complete', typeIntroduction, { once: true });
+  if (reducedMotion) {
+    heroIntro?.classList.add('intro-text-ready');
+    revealEyebrow();
+    revealActions();
   }
 </script>
 
@@ -159,6 +235,8 @@ if (!home) {
 
   .eyebrow, .section-label, .project-year { font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
   .eyebrow, .section-label { color: var(--accent-deep); }
+  html.js .hero .eyebrow { display: inline-block; opacity: 0; transition: opacity 150ms ease; }
+  html.js .hero .eyebrow.eyebrow-ready { opacity: 1; }
 
   h1, h2, h3, p { margin-top: 0; }
   h1 { font-size: clamp(3.5rem, 8vw, 6.25rem); letter-spacing: -0.075em; line-height: 0.9; margin-bottom: 1.5rem; min-height: 0.9em; }
@@ -166,15 +244,22 @@ if (!home) {
   .typing-cursor { animation: blink 750ms steps(1) infinite; color: var(--accent); display: inline-block; font-weight: 400; margin-left: 0.04em; }
   .hero-intro { color: var(--ink-soft); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.6; max-width: 39rem; position: relative; }
   .intro-command { display: none; }
-  html.js .hero-intro .intro-command { color: var(--accent); display: inline-block; left: 0; position: absolute; top: 0; transition: opacity 300ms ease; }
+  html.js .hero-intro .intro-command { color: var(--accent); display: inline-block; left: 0; opacity: 0; position: absolute; top: 0; transition: opacity 150ms ease; }
+  html.js .hero-intro.intro-command-active .intro-command { opacity: 1; }
   html.js .hero-intro .intro-command.is-complete { opacity: 0; }
-  html.js .hero-intro .intro-text { display: block; opacity: 0; transform: translateY(0.35rem); transition: opacity 300ms ease, transform 300ms ease; }
+  html.js .hero-intro .intro-text { display: block; opacity: 0; transform: translateY(0.35rem); transition: opacity 150ms ease, transform 150ms ease; }
   html.js .hero-intro.intro-text-ready .intro-text { opacity: 1; transform: translateY(0); }
   .hero-actions, .contact-links { align-items: center; display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 2rem; }
+  html.js .hero-actions { opacity: 0; pointer-events: none; transform: translateY(0.35rem); transition: opacity 150ms ease, transform 150ms ease; }
+  html.js .hero-actions.actions-ready { opacity: 1; pointer-events: auto; transform: translateY(0); }
   .button { border-radius: 99px; display: inline-flex; font-size: 0.92rem; font-weight: 750; gap: 0.6rem; padding: 0.85rem 1.2rem; text-decoration: none; }
   .button-primary { background: var(--ink); color: var(--paper); }
   .button-primary:hover { background: var(--accent-deep); }
   .text-link { font-size: 0.92rem; font-weight: 750; text-underline-offset: 0.25em; }
+  .action-selection { display: none; }
+  html.js .action-selection.is-active { border: 1px dashed var(--accent); display: block; pointer-events: none; position: fixed; z-index: 6; }
+  html.js .action-selection.is-released { opacity: 0; transition: opacity 130ms ease; }
+  .action-selection span { background: var(--paper); color: var(--accent); font-size: 1.1rem; left: -0.3rem; line-height: 1; position: absolute; top: -1rem; }
 
   .projects h2, .contact h2 { font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -0.06em; line-height: 1; }
 
