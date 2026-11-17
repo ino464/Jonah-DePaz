@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  description: string;
+  title: string;
+}
+
+const { description, title } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101713" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Jonah DePaz home">JD<span>.</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
+        <a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>Projects</a>
+      </nav>
+    </header>
+    <slot />
+  </body>
+</html>
