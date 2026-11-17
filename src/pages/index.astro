@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+
+const [home] = await getCollection('home');
+const featuredProjects = (await getCollection('projects'))
+  .filter((project) => project.data.featured)
+  .sort((a, b) => (a.data.featuredOrder ?? Infinity) - (b.data.featuredOrder ?? Infinity));
+
+if (!home) {
+  throw new Error('Missing content/home.md');
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={home.data.intro} />
+    <title>{home.data.title}</title>
+  </head>
+  <body>
+    <main>
+      <h1>{home.data.title}</h1>
+      <p>{home.data.intro}</p>
+
+      <section aria-labelledby="featured-projects">
+        <h2 id="featured-projects">Featured projects</h2>
+        <ul>
+          {featuredProjects.map((project) => (
+            <li>
+              <h3>{project.data.title}</h3>
+              <p>{project.data.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
