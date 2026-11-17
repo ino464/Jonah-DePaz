@@ -1,0 +1,82 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+
+const renderedProjects = await Promise.all(
+  projects.map(async (project) => ({
+    project,
+    Content: (await render(project)).Content,
+  })),
+);
+---
+
+<BaseLayout
+  title="Projects | Jonah DePaz"
+  description="A selection of software projects by Jonah DePaz."
+>
+  <main class="projects-page">
+    <header class="page-intro">
+      <p class="eyebrow">Work</p>
+      <h1>Projects</h1>
+      <p>A growing collection of things I’ve designed and built.</p>
+    </header>
+
+    <div class="project-list">
+      {renderedProjects.map(({ project, Content }) => (
+        <article class="project" aria-labelledby={`project-${project.id}`}>
+          <div class="project-meta">
+            <p>{project.data.year}</p>
+            <ul aria-label={`${project.data.title} technologies`}>
+              {project.data.technologies.map((technology) => <li>{technology}</li>)}
+            </ul>
+          </div>
+          <div class="project-details">
+            <h2 id={`project-${project.id}`}>{project.data.title}</h2>
+            <p class="summary">{project.data.summary}</p>
+            <div class="description"><Content /></div>
+            {(project.data.links.demo || project.data.links.repository) && (
+              <p class="links">
+                {project.data.links.demo && <a href={project.data.links.demo} target="_blank" rel="noreferrer">View project ↗</a>}
+                {project.data.links.repository && <a href={project.data.links.repository} target="_blank" rel="noreferrer">Source code ↗</a>}
+              </p>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .projects-page { margin: 0 auto; max-width: var(--max-width); padding: 4rem 1.5rem 7rem; }
+  .page-intro { border-bottom: 1px solid var(--line); max-width: 42rem; padding-bottom: 4rem; }
+  .eyebrow, .project-meta > p { color: var(--ink-soft); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1, h2, p { margin-top: 0; }
+  h1 { font-size: clamp(3.5rem, 8vw, 6.25rem); letter-spacing: -0.075em; line-height: 0.9; margin-bottom: 1.5rem; }
+  .page-intro > p:last-child { color: var(--ink-soft); font-size: 1.15rem; line-height: 1.6; }
+
+  .project-list { max-width: 52rem; }
+  .project { border-bottom: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: 9rem 1fr; padding: 3rem 0; }
+  .project-meta > p { margin-bottom: 1rem; }
+  .project-meta ul { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.7; list-style: none; margin: 0; padding: 0; }
+  .project-details h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); letter-spacing: -0.06em; line-height: 1; margin-bottom: 0.8rem; }
+  .summary { color: var(--ink); font-size: 1.08rem; line-height: 1.55; margin-bottom: 1rem; }
+  .description { color: var(--ink-soft); line-height: 1.65; }
+  .description :global(p) { margin-bottom: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 0; margin-top: 1.25rem; }
+  .links a { border-bottom: 1px solid var(--line); font-size: 0.88rem; font-weight: 700; padding-bottom: 0.2rem; text-decoration: none; }
+  .links a:hover { border-color: var(--ink); }
+
+  @media (max-width: 40rem) {
+    .projects-page { padding: 3rem 1.1rem 5rem; }
+    .page-intro { padding-bottom: 3rem; }
+    .project { gap: 1rem; grid-template-columns: 1fr; padding: 2.25rem 0; }
+    .project-meta { align-items: center; display: flex; gap: 1rem; }
+    .project-meta > p { margin-bottom: 0; }
+    .project-meta ul { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .project-meta li:not(:last-child)::after { content: '·'; margin-left: 0.45rem; }
+  }
+</style>
