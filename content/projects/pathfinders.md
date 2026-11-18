@@ -1,6 +1,7 @@
 ---
 title: Pathfinders
 year: 2026
+order: 1
 featured: true
 featuredOrder: 1
 summary: An AI-powered visual brainstorming platform for exploring ideas as branching canvases.

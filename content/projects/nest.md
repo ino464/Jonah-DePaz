@@ -1,6 +1,7 @@
 ---
 title: Nest
 year: 2026
+order: 2
 featured: true
 featuredOrder: 2
 summary: A CodeBox Hacks 2026-winning cross-platform app for managing life with roommates.
