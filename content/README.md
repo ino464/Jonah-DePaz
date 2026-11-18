@@ -4,7 +4,7 @@ The text and project details for the website live in this folder so routine upda
 
 ## Update the home page
 
-Edit `home.md` to change the introduction, contact details, or the project cards shown on the home page.
+Edit `home.md` to change the introduction, social links, or the project cards shown on the home page.
 
 ## Add or update a project
 

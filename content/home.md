@@ -2,7 +2,6 @@
 title: Jonah DePaz
 intro: I enjoy building genuinely useful software and exploring where AI is headed. It’s an exciting future, for sure.
 contact:
-  email: jonahqdepaz@gmail.com
   github: https://github.com/ino464
   linkedin: https://www.linkedin.com/in/jonah-depaz/
 ---
