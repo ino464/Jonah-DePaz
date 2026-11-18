@@ -2,6 +2,7 @@
 title: SLO Your Soul
 year: 2026
 order: 3
+archive: false
 featured: true
 featuredOrder: 3
 summary: An exploration platform for discovering hikes, sharing locations, and completing objectives.

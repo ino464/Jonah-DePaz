@@ -2,14 +2,9 @@
 title: Project Name
 year: 2026
 order: 1
+archive: false
 featured: false
 summary: A one-sentence explanation of what this project does.
-images:
-  - src: /projects/project-name-1.png
-    alt: A screenshot of Project Name
-# Add more screenshots here to create a carousel:
-#  - src: /projects/project-name-2.png
-#    alt: Another screenshot of Project Name
 technologies:
   - Technology one
   - Technology two

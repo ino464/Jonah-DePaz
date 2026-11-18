@@ -1,12 +1,10 @@
 ---
 title: Reaction
 year: 2026
-order: 4
+order: 1
+archive: true
 featured: false
 summary: A high-stakes shooter game built with custom visual assets, gameplay systems, and an original soundtrack.
-images:
-- src: /projects/Reaction2.png
-- src: /projects/Reaction.png
 technologies:
   - Javascript
   - P5.js

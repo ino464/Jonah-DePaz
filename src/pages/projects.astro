@@ -2,8 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const projects = (await getCollection('projects'))
+const sortProjects = (projects: Awaited<ReturnType<typeof getCollection>>) => projects
   .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+
+const allProjects = await getCollection('projects');
+const projects = sortProjects(allProjects.filter((project) => !project.data.archive));
+const archivedProjects = sortProjects(allProjects.filter((project) => project.data.archive));
 
 ---
 
@@ -33,6 +37,25 @@ const projects = (await getCollection('projects'))
           </div>
         </article>
       ))}
+      {archivedProjects.length > 0 && (
+        <div class="archive-separator" aria-labelledby="archive-title">
+          <h2 id="archive-title">Archive</h2>
+        </div>
+      )}
+      {archivedProjects.map((project) => (
+        <article class="project" aria-labelledby={`project-${project.id}`}>
+          <div class="project-meta">
+            <p>{project.data.year}</p>
+            <ul aria-label={`${project.data.title} technologies`}>
+              {project.data.technologies.map((technology) => <li>{technology}</li>)}
+            </ul>
+          </div>
+          <div class="project-details">
+            <h2 id={`project-${project.id}`}><a href={`/projects/${project.id}`}>{project.data.title}</a></h2>
+            <p class="summary">{project.data.summary}</p>
+          </div>
+        </article>
+      ))}
     </div>
   </main>
 </BaseLayout>
@@ -46,6 +69,8 @@ const projects = (await getCollection('projects'))
   .page-intro > p:last-child { color: var(--ink-soft); font-size: 1.15rem; line-height: 1.6; }
 
   .project-list { max-width: 52rem; }
+  .archive-separator { border-top: 1px solid var(--accent); margin-top: 4rem; padding-top: 1rem; }
+  .archive-separator h2 { color: var(--accent); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; margin: 0; text-transform: uppercase; }
   .project { border-bottom: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: 9rem 1fr; padding: 3rem 0; }
   .project-meta > p { margin-bottom: 1rem; }
   .project-meta ul { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.7; list-style: none; margin: 0; padding: 0; }

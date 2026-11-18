@@ -22,11 +22,6 @@ const links = [
   { label: 'Source code', href: project.data.links.repository },
   { label: 'Read more', href: project.data.links.article },
 ].filter((link): link is { label: string; href: string } => Boolean(link.href));
-const images = project.data.images?.length
-  ? project.data.images
-  : project.data.image
-    ? [{ src: project.data.image, alt: project.data.imageAlt }]
-    : [];
 ---
 
 <BaseLayout title={`${project.data.title} | Jonah DePaz`} description={project.data.summary}>
@@ -51,56 +46,10 @@ const images = project.data.images?.length
           {project.data.technologies.map((technology) => <li>{technology}</li>)}
         </ul>
       </aside>
-      <article class="content">
-        <Content />
-        {images.length > 0 && (
-          <div class="project-carousel" data-carousel>
-            <div class="carousel-viewport">
-              {images.map((image, index) => (
-                <img
-                  src={image.src}
-                  alt={image.alt ?? `${project.data.title} project preview`}
-                  data-carousel-slide
-                  hidden={index !== 0}
-                />
-              ))}
-            </div>
-            {images.length > 1 && (
-              <>
-                <button class="carousel-button carousel-previous" type="button" aria-label="Previous image" data-carousel-previous>←</button>
-                <button class="carousel-button carousel-next" type="button" aria-label="Next image" data-carousel-next>→</button>
-                <p class="carousel-count" aria-live="polite" data-carousel-count>1 / {images.length}</p>
-              </>
-            )}
-          </div>
-        )}
-      </article>
+      <article class="content"><Content /></article>
     </div>
   </main>
 </BaseLayout>
-
-<script>
-  const carousel = document.querySelector<HTMLElement>('[data-carousel]');
-
-  if (carousel) {
-    const slides = [...carousel.querySelectorAll<HTMLImageElement>('[data-carousel-slide]')];
-    const previous = carousel.querySelector<HTMLButtonElement>('[data-carousel-previous]');
-    const next = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
-    const count = carousel.querySelector<HTMLElement>('[data-carousel-count]');
-    let activeIndex = 0;
-
-    const showSlide = (index: number) => {
-      activeIndex = (index + slides.length) % slides.length;
-      slides.forEach((slide, slideIndex) => {
-        slide.hidden = slideIndex !== activeIndex;
-      });
-      if (count) count.textContent = `${activeIndex + 1} / ${slides.length}`;
-    };
-
-    previous?.addEventListener('click', () => showSlide(activeIndex - 1));
-    next?.addEventListener('click', () => showSlide(activeIndex + 1));
-  }
-</script>
 
 <style>
   .project-page { margin: 0 auto; max-width: var(--max-width); padding: 3rem 1.5rem 7rem; }
@@ -121,16 +70,6 @@ const images = project.data.images?.length
   .content :global(p) { margin: 0 0 1.25rem; }
   .content :global(h2), .content :global(h3) { color: var(--ink); letter-spacing: -0.04em; line-height: 1.1; margin: 2.5rem 0 1rem; }
   .content :global(a) { color: var(--accent); text-underline-offset: 0.2em; }
-  .project-carousel { aspect-ratio: 1; background: var(--panel); border: 1px solid var(--line); margin-top: 3rem; overflow: hidden; position: relative; width: 100%; }
-  .carousel-viewport { height: 100%; width: 100%; }
-  .carousel-viewport img { display: block; height: 100%; object-fit: contain; width: 100%; }
-  .carousel-viewport img[hidden] { display: none; }
-  .carousel-button { align-items: center; background: var(--paper); border: 1px solid var(--line); color: var(--ink); cursor: pointer; display: flex; font: inherit; font-size: 1rem; height: 2.5rem; justify-content: center; position: absolute; top: calc(50% - 1.25rem); transition: background 150ms ease, color 150ms ease; width: 2.5rem; }
-  .carousel-button:hover { background: var(--accent); color: var(--paper); }
-  .carousel-previous { left: 0.8rem; }
-  .carousel-next { right: 0.8rem; }
-  .carousel-count { background: var(--paper); bottom: 0.8rem; color: var(--ink-soft); font-size: 0.72rem; margin: 0; padding: 0.35rem 0.5rem; position: absolute; right: 0.8rem; }
-
   @media (max-width: 40rem) {
     .project-page { padding: 2rem 1.1rem 5rem; }
     .project-header { margin-top: 3.5rem; padding-bottom: 2.5rem; }

@@ -20,15 +20,10 @@ const projects = defineCollection({
     title: z.string(),
     year: z.number().int(),
     order: z.number().int().positive().optional(),
+    archive: z.boolean().default(false),
     featured: z.boolean(),
     featuredOrder: z.number().int().positive().optional(),
     summary: z.string(),
-    image: z.string().startsWith('/').optional(),
-    imageAlt: z.string().optional(),
-    images: z.array(z.object({
-      src: z.string().startsWith('/'),
-      alt: z.string().optional(),
-    })).optional(),
     technologies: z.array(z.string()),
     links: z.object({
       demo: z.string().url().optional(),
