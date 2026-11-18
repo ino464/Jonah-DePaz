@@ -45,7 +45,7 @@ if (!home) {
             <div class:list={["project-number", `project-number-${index + 1}`]} aria-hidden="true">0{index + 1}</div>
             <div class="project-content">
               <p class="project-year">{project.data.year}</p>
-              <h3>{project.data.title}</h3>
+              <h3><a href={`/projects/${project.id}`}>{project.data.title}</a></h3>
               <p>{project.data.summary}</p>
               <ul aria-label={`${project.data.title} technologies`}>
                 {project.data.technologies.slice(0, 3).map((technology) => <li>{technology}</li>)}
@@ -272,6 +272,8 @@ if (!home) {
   .project-content { max-width: 34rem; }
   .project-year { color: var(--ink-soft); margin-bottom: 1rem; }
   .project-content h3 { font-size: 1.65rem; letter-spacing: -0.05em; margin-bottom: 0.55rem; }
+  .project-content h3 a { text-decoration: none; }
+  .project-content h3 a:hover { color: var(--accent); }
   .project-content p { color: var(--ink-soft); line-height: 1.5; }
   .project-content ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 1rem 0 0; padding: 0; }
   .project-content li { color: var(--ink-soft); font-size: 0.76rem; }

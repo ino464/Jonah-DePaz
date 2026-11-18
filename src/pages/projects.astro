@@ -34,9 +34,10 @@ const renderedProjects = await Promise.all(
             </ul>
           </div>
           <div class="project-details">
-            <h2 id={`project-${project.id}`}>{project.data.title}</h2>
+            <h2 id={`project-${project.id}`}><a href={`/projects/${project.id}`}>{project.data.title}</a></h2>
             <p class="summary">{project.data.summary}</p>
             <div class="description"><Content /></div>
+            <a class="details-link" href={`/projects/${project.id}`}>Project details →</a>
             {(project.data.links.demo || project.data.links.repository) && (
               <p class="links">
                 {project.data.links.demo && <a href={project.data.links.demo} target="_blank" rel="noreferrer">View project ↗</a>}
@@ -63,12 +64,16 @@ const renderedProjects = await Promise.all(
   .project-meta > p { margin-bottom: 1rem; }
   .project-meta ul { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.7; list-style: none; margin: 0; padding: 0; }
   .project-details h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); letter-spacing: -0.06em; line-height: 1; margin-bottom: 0.8rem; }
+  .project-details h2 a { text-decoration: none; }
+  .project-details h2 a:hover { color: var(--accent); }
   .summary { color: var(--ink); font-size: 1.08rem; line-height: 1.55; margin-bottom: 1rem; }
   .description { color: var(--ink-soft); line-height: 1.65; }
   .description :global(p) { margin-bottom: 0; }
   .links { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 0; margin-top: 1.25rem; }
   .links a { border-bottom: 1px solid var(--line); font-size: 0.88rem; font-weight: 700; padding-bottom: 0.2rem; text-decoration: none; }
   .links a:hover { border-color: var(--accent-deep); color: var(--accent-deep); }
+  .details-link { color: var(--accent); display: inline-block; font-size: 0.82rem; font-weight: 700; margin-top: 1.25rem; text-decoration: none; }
+  .details-link:hover { text-decoration: underline; text-underline-offset: 0.25em; }
 
   @media (max-width: 40rem) {
     .projects-page { padding: 3rem 1.1rem 5rem; }

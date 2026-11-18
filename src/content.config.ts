@@ -23,11 +23,14 @@ const projects = defineCollection({
     featured: z.boolean(),
     featuredOrder: z.number().int().positive().optional(),
     summary: z.string(),
+    image: z.string().startsWith('/').optional(),
+    imageAlt: z.string().optional(),
     technologies: z.array(z.string()),
     links: z.object({
       demo: z.string().url().optional(),
       repository: z.string().url().optional(),
-    }),
+      article: z.string().url().optional(),
+    }).default({}),
   }),
 });
 

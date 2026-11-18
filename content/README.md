@@ -12,4 +12,19 @@ Each file in `projects/` is one project. Its information at the top is the proje
 
 To add a project, copy an existing project file, give it a descriptive filename, and update its title, year, links, technologies, and description. Projects will be ordered newest-first by `year`. Set `featured: true` to show a project on the home page.
 
+## Add a project image or links
+
+Put project images in `public/projects/`, then add their path to the project file. For example:
+
+```yaml
+image: /projects/pathfinders.png
+imageAlt: A visual brainstorming canvas in Pathfinders
+links:
+  demo: https://example.com
+  repository: https://github.com/your-account/your-project
+  article: https://example.com/write-up
+```
+
+All of these fields are optional. A project automatically receives its own page at `/projects/<filename>`. For example, `projects/pathfinders.md` becomes `/projects/pathfinders`.
+
 Use `featuredOrder` only for featured projects. Lower numbers appear first.

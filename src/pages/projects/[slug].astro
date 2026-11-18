@@ -1,0 +1,89 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const links = [
+  { label: 'View project', href: project.data.links.demo },
+  { label: 'Source code', href: project.data.links.repository },
+  { label: 'Read more', href: project.data.links.article },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+---
+
+<BaseLayout title={`${project.data.title} | Jonah DePaz`} description={project.data.summary}>
+  <main class="project-page">
+    <a class="back-link" href="/projects">← All projects</a>
+
+    <header class="project-header">
+      <p class="project-year">{project.data.year}</p>
+      <h1>{project.data.title}</h1>
+      <p class="project-summary">{project.data.summary}</p>
+      {links.length > 0 && (
+        <div class="project-links" aria-label={`${project.data.title} links`}>
+          {links.map((link) => <a href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+        </div>
+      )}
+    </header>
+
+    {project.data.image && (
+      <figure class="project-image">
+        <img src={project.data.image} alt={project.data.imageAlt ?? `${project.data.title} project preview`} />
+      </figure>
+    )}
+
+    <div class="project-body">
+      <aside>
+        <p>Built with</p>
+        <ul>
+          {project.data.technologies.map((technology) => <li>{technology}</li>)}
+        </ul>
+      </aside>
+      <article class="content"><Content /></article>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .project-page { margin: 0 auto; max-width: var(--max-width); padding: 3rem 1.5rem 7rem; }
+  .back-link { color: var(--ink-soft); font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+  .back-link:hover { color: var(--accent); }
+  .project-header { border-bottom: 1px solid var(--line); margin-top: 5rem; max-width: 50rem; padding-bottom: 3.5rem; }
+  .project-year, aside > p { color: var(--accent); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1, p { margin-top: 0; }
+  h1 { font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -0.075em; line-height: 0.9; margin-bottom: 1.5rem; }
+  .project-summary { color: var(--ink-soft); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.65; max-width: 42rem; }
+  .project-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+  .project-links a { border-bottom: 1px solid var(--line); font-size: 0.85rem; font-weight: 700; padding-bottom: 0.2rem; text-decoration: none; }
+  .project-links a:hover { border-color: var(--accent); color: var(--accent); }
+  .project-image { background: var(--panel); border: 1px solid var(--line); margin: 3.5rem 0 0; overflow: hidden; }
+  .project-image img { display: block; height: auto; max-width: 100%; width: 100%; }
+  .project-body { display: grid; gap: 4rem; grid-template-columns: 10rem minmax(0, 42rem); padding-top: 4rem; }
+  aside > p { margin-bottom: 1rem; }
+  aside ul { color: var(--ink-soft); font-size: 0.8rem; line-height: 1.8; list-style: none; margin: 0; padding: 0; }
+  .content { color: var(--ink-soft); font-size: 1.05rem; line-height: 1.75; }
+  .content :global(p) { margin: 0 0 1.25rem; }
+  .content :global(h2), .content :global(h3) { color: var(--ink); letter-spacing: -0.04em; line-height: 1.1; margin: 2.5rem 0 1rem; }
+  .content :global(a) { color: var(--accent); text-underline-offset: 0.2em; }
+
+  @media (max-width: 40rem) {
+    .project-page { padding: 2rem 1.1rem 5rem; }
+    .project-header { margin-top: 3.5rem; padding-bottom: 2.5rem; }
+    .project-body { gap: 2rem; grid-template-columns: 1fr; padding-top: 2.5rem; }
+    aside ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    aside li:not(:last-child)::after { content: '·'; margin-left: 0.5rem; }
+  }
+</style>
