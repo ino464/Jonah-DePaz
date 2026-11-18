@@ -10,7 +10,7 @@ Edit `home.md` to change the introduction, social links, or the project cards sh
 
 Each file in `projects/` is one project. Its information at the top is the project metadata; the text below it is the longer description.
 
-To add a project, copy [the project template](templates/project-template.md) into `projects/`, give it a descriptive filename, and update its title, year, links, technologies, and description. Set `order` to control where the project appears on the Projects page: lower numbers appear first within its section. Set `archive: true` to place a project below the Archive divider, or `archive: false` to keep it in the main section. Set `featured: true` to show a project on the home page.
+To add a project, copy [the project template](templates/project-template.md) into `projects/`, give it a descriptive filename, and update its title, year, links, technologies, and description. Set `order` to control where the project appears on the Projects page: higher numbers appear first within its section, while `order: 1` appears at the bottom. Set `archive: true` to place a project below the Archive divider, or `archive: false` to keep it in the main section. Set `featured: true` to show a project on the home page.
 
 ## Add project links
 

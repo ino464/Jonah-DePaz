@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const sortProjects = (projects: Awaited<ReturnType<typeof getCollection>>) => projects
-  .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
+  .sort((a, b) => (b.data.order ?? 0) - (a.data.order ?? 0) || b.data.year - a.data.year || a.data.title.localeCompare(b.data.title));
 
 const allProjects = await getCollection('projects');
 const projects = sortProjects(allProjects.filter((project) => !project.data.archive));

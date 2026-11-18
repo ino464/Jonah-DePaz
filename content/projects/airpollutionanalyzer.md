@@ -1,7 +1,7 @@
 ---
 title: Air Pollution Analyzer
 year: 2025
-order: 2
+order: 1
 archive: true
 featured: false
 summary: An air pollution analyzer that generates data insight based on CLI user prompt.

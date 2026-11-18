@@ -1,7 +1,7 @@
 ---
 title: Reaction
 year: 2026
-order: 1
+order: 2
 archive: true
 featured: false
 summary: A high-stakes shooter game built with custom visual assets, gameplay systems, and an original soundtrack.
