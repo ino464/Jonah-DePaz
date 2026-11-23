@@ -1,7 +1,7 @@
 ---
 title: Pathfinders
 year: 2026
-order: 2
+order: 3
 archive: false
 featured: true
 featuredOrder: 1
