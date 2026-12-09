@@ -4,7 +4,7 @@ year: 2026
 order: 3
 archive: false
 featured: true
-featuredOrder: 1
+featuredOrder: 2
 summary: An AI-powered visual brainstorming platform for exploring ideas as branching canvases. - IN PROGRESS
 technologies:
   - JavaScript/JSX

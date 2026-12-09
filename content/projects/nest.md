@@ -4,7 +4,7 @@ year: 2026
 order: 2
 archive: false
 featured: true
-featuredOrder: 2
+featuredOrder: 3
 summary: A CodeBox Hacks 2026-winning cross-platform app for managing life with roommates.
 technologies:
   - Expo

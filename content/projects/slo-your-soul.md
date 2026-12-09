@@ -3,8 +3,7 @@ title: SLO Your Soul
 year: 2026
 order: 3
 archive: true
-featured: true
-featuredOrder: 3
+featured: false
 summary: An exploration platform for discovering hikes, sharing locations, and completing objectives.
 technologies:
   - Python
