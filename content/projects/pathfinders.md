@@ -5,7 +5,7 @@ order: 3
 archive: false
 featured: true
 featuredOrder: 2
-summary: An AI-powered visual brainstorming platform for exploring ideas as branching canvases. - IN PROGRESS
+summary: An AI-powered visual brainstorming platform for exploring ideas as branching canvases.
 technologies:
   - JavaScript/JSX
   - Next.js
