@@ -3,7 +3,7 @@ title: TempoLab
 year: 2026
 order: 4
 archive: false
-featured: false
+featured: true
 featuredOrder: 1
 summary: A chess copilot that analyzes games with Stockfish, provides studies, and explains moves like a coach
 technologies:
