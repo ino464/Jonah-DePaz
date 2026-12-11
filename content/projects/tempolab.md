@@ -5,7 +5,7 @@ order: 4
 archive: false
 featured: true
 featuredOrder: 1
-summary: A chess copilot that analyzes games with Stockfish, provides studies, and explains moves like a coach
+summary: A chess copilot that analyzes games with Stockfish, provides studies, and explains moves like a coach.
 technologies:
   - Next.js
   - TypeScript
@@ -43,10 +43,10 @@ An AI coach (DeepSeek) then explains the move using only that evidence and Stock
 
 ## Building this
 
-A couple hurdles came up when building. Fly.io has a 60-second request timeout. To prevent this, I implemented streaming in my analyzing pipeline so Fly.io can see live results. Furthermore, the page shuts down by itself after a couple minutes and awakes on page open in order to prevent additional usage.
+A couple hurdles came up when building. Fly.io has a 60-second request timeout. To prevent this, I implemented streaming in my analyzing pipeline so Fly.io can see live results. Furthermore, the page shuts down by itself after a couple minutes and wakes on page open in order to prevent additional usage.
 
-Analysis was also very slow after the first iteration. One game took about 12 minutes at first. I found the issues: The stockfish engine was being recalled per move, and every move was being analyzed as a "before" and a "after", doubling the analyzing process time. I just needed to make sure the Stockfish engine persisted through the entire game and analyzed each position once; I considered setting a time limit per move, but decided against it for deeper analysis. 
+Analysis was also very slow after the first iteration. One game took about 12 minutes at first. I found the issues: The Stockfish engine was being recalled per move, and every move was being analyzed as a "before" and an "after", doubling the analyzing process time. I just needed to make sure the Stockfish engine persisted through the entire game and analyzed each position once; I considered setting a time limit per move, but decided against it for deeper analysis. 
 
-A big refactor I had to implement was the Master games only appearing in the opening. It would match openings one-to-one, but after that, it would be difficult to find exact matches. I built importance criteria based on phase of the game, weighing pieces, tactics, pawn strucutre, and material differently in the process of mastergame matching. 
+A big refactor I had to implement was the Master games only appearing in the opening. It would match openings one-to-one, but after that, it would be difficult to find exact matches. I built importance criteria based on phase of the game, weighing pieces, tactics, pawn structure, and material differently in the process of mastergame matching. 
 
 
