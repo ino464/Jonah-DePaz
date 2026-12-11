@@ -1,6 +1,7 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource/ibm-plex-mono/600.css';
+@import '@fontsource/ibm-plex-mono/700.css';
 
 :root {
   --ink: #f7f7f5;
@@ -24,6 +25,12 @@ body { margin: 0; }
 
 a { color: inherit; }
 
+h1, h2, h3, p { margin-top: 0; }
+
+h1 { font-size: clamp(3.5rem, 8vw, 6.25rem); letter-spacing: -0.075em; line-height: 0.9; margin-bottom: 1.5rem; }
+
+.label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
 .site-header {
   align-items: center;
   display: flex;
@@ -36,7 +43,7 @@ a { color: inherit; }
 .wordmark {
   color: var(--accent-deep);
   font-size: 1rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: -0.045em;
   text-decoration: none;
 }
@@ -46,7 +53,7 @@ nav { display: flex; gap: 1.25rem; }
 nav a {
   color: var(--ink-soft);
   font-size: 0.9rem;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -60,7 +67,7 @@ nav a[aria-current="page"] { color: var(--accent-deep); }
   background: var(--paper);
   display: flex;
   font-size: clamp(2.8rem, 8vw, 6rem);
-  font-weight: 720;
+  font-weight: 700;
   inset: 0;
   justify-content: center;
   letter-spacing: -0.075em;

@@ -29,7 +29,7 @@ const links = [
     <a class="back-link" href="/projects">← All projects</a>
 
     <header class="project-header">
-      <p class="project-year">{project.data.year}</p>
+      <p class="label project-year">{project.data.year}</p>
       <h1>{project.data.title}</h1>
       <p class="project-summary">{project.data.summary}</p>
       {links.length > 0 && (
@@ -41,7 +41,7 @@ const links = [
 
     <div class="project-body">
       <aside>
-        <p>Built with</p>
+        <p class="label">Built with</p>
         <ul>
           {project.data.technologies.map((technology) => <li>{technology}</li>)}
         </ul>
@@ -56,9 +56,8 @@ const links = [
   .back-link { color: var(--ink-soft); font-size: 0.82rem; font-weight: 600; text-decoration: none; }
   .back-link:hover { color: var(--accent); }
   .project-header { border-bottom: 1px solid var(--line); margin-top: 5rem; max-width: 50rem; padding-bottom: 3.5rem; }
-  .project-year, aside > p { color: var(--accent); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
-  h1, p { margin-top: 0; }
-  h1 { font-size: clamp(3rem, 8vw, 6rem); letter-spacing: -0.075em; line-height: 0.9; margin-bottom: 1.5rem; }
+  .project-year, aside > p { color: var(--accent); }
+  h1 { font-size: clamp(3rem, 8vw, 6rem); }
   .project-summary { color: var(--ink-soft); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.65; max-width: 42rem; }
   .project-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
   .project-links a { border-bottom: 1px solid var(--line); font-size: 0.85rem; font-weight: 700; padding-bottom: 0.2rem; text-decoration: none; }

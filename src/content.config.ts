@@ -6,6 +6,7 @@ const home = defineCollection({
   loader: glob({ base: './content', pattern: 'home.md' }),
   schema: z.object({
     title: z.string(),
+    tagline: z.string(),
     intro: z.string(),
     contact: z.object({
       github: z.string().url(),
