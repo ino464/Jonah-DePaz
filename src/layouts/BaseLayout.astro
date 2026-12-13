@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import TerminalWindow from '../components/TerminalWindow.astro';
 import MediaPlayer from '../components/MediaPlayer.astro';
+import Taskbar from '../components/Taskbar.astro';
 
 interface Props {
   description: string;
@@ -30,6 +31,7 @@ const active = path.startsWith('/projects') ? 'projects' : path.startsWith('/con
       </TerminalWindow>
     </div>
     <MediaPlayer />
+    <Taskbar />
     <script>
       import '../scripts/windows';
     </script>

@@ -15,7 +15,7 @@ const tabs = [
 ---
 
 <div class="window terminal" data-window="terminal" data-window-state="normal" role="region" aria-label="Terminal">
-  <div class="titlebar">
+  <div class="titlebar" data-drag-handle>
     <nav class="tabs" aria-label="Main navigation">
       {tabs.map((tab) => (
         <a class:list={['tab', { on: tab.id === active }]} href={tab.href} aria-current={tab.id === active ? 'page' : undefined} data-spawned={tab.id !== 'home' ? '' : undefined}>
