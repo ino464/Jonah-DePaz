@@ -2,7 +2,8 @@
 import AppIcon from './AppIcon.astro';
 // The Windows-style taskbar. Each button controls the window with the same `data-window` id:
 // a closed app opens, a hidden one comes back, a background one comes to the front, and the
-// app already in front minimizes. The Media Player only gets a button once it has been opened.
+// app already in front minimizes. The Media Player only gets a button once it has been opened,
+// and Snake (marked data-transient) only has one while it is running.
 ---
 
 <nav class="taskbar" aria-label="Taskbar">
@@ -12,6 +13,10 @@ import AppIcon from './AppIcon.astro';
   </button>
   <button type="button" class="item" data-taskbar="parrot" aria-label="Media Player" title="Media Player" hidden>
     <AppIcon app="parrot" />
+    <i aria-hidden="true"></i>
+  </button>
+  <button type="button" class="item" data-taskbar="snake" data-transient aria-label="Snake" title="Snake" hidden>
+    <AppIcon app="snake" size={24} />
     <i aria-hidden="true"></i>
   </button>
 </nav>
@@ -28,8 +33,10 @@ import AppIcon from './AppIcon.astro';
       const state = getState(win);
       const running = state !== 'closed';
       const visible = state === 'normal' || state === 'maximized';
-      // Once an app has been opened it stays on the taskbar, like a pinned app.
+      // Once an app has been opened it stays on the taskbar, like a pinned app,
+      // unless it is transient and only shows while it runs.
       if (running) button.hidden = false;
+      else if (button.hasAttribute('data-transient')) button.hidden = true;
       button.classList.toggle('running', running);
       button.classList.toggle('active', visible && win.classList.contains('is-focused'));
       button.setAttribute('aria-pressed', String(visible && win.classList.contains('is-focused')));

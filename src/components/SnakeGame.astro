@@ -1,0 +1,199 @@
+---
+// snake.exe: a 7x7 snake game in a light Solitaire-style window with a retro LCD screen.
+// It opens from the desktop icon (`desktop:launch` with detail "snake"). Arrow keys or WASD
+// steer while its window is in front; the on-screen pad works for touch.
+const SIZE = 7;
+// The board is drawn with a one-cell brick wall around it.
+const cells = Array.from({ length: (SIZE + 2) ** 2 }, (_, i) => {
+  const x = (i % (SIZE + 2)) - 1;
+  const y = Math.floor(i / (SIZE + 2)) - 1;
+  return x < 0 || y < 0 || x >= SIZE || y >= SIZE ? 'wall' : '';
+});
+---
+
+<div class="snake" role="dialog" aria-label="Snake game" data-window="snake" data-window-state="closed" data-snake>
+  <div class="bar" data-drag-handle>
+    snake.exe
+    <span class="window-buttons">
+      <button type="button" data-window-action="minimize" aria-label="Minimize"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M0 5h10" stroke="#1a1a1a" stroke-width="1" /></svg></button>
+      <button type="button" class="disabled" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#1a1a1a" stroke-width="1" /></svg></button>
+      <button type="button" class="close" data-window-action="close" aria-label="Close"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M0 0l10 10M10 0 0 10" stroke="#1a1a1a" stroke-width="1" /></svg></button>
+    </span>
+  </div>
+
+  <div class="lcd">
+    <div class="info"><span>SCORE <b data-score>0</b></span><span>BEST <b data-best>0</b></span></div>
+    <div class="board" role="img" aria-label={`${SIZE} by ${SIZE} snake board`} data-board>
+      {cells.map((kind) => <i class:list={['cell', kind]} data-cell={kind ? undefined : ''}></i>)}
+    </div>
+    <p class="message" aria-live="polite" data-message>press an arrow key or button to start</p>
+  </div>
+
+  <div class="pad">
+    <span></span><button type="button" data-steer="up" aria-label="Up">▲</button><span></span>
+    <button type="button" data-steer="left" aria-label="Left">◀</button><button type="button" data-steer="down" aria-label="Down">▼</button><button type="button" data-steer="right" aria-label="Right">▶</button>
+  </div>
+</div>
+
+<script>
+  import { getState, resetPosition, setState } from '../scripts/windows';
+
+  type Point = [number, number];
+  const SIZE = 7;
+  const STEP_MS = 190;
+  const DIRECTIONS: Record<string, Point> = {
+    up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
+    ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+    w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+  };
+
+  const win = document.querySelector<HTMLElement>('[data-snake]');
+  const cells = [...(win?.querySelectorAll<HTMLElement>('[data-cell]') ?? [])];
+  const scoreEl = win?.querySelector<HTMLElement>('[data-score]');
+  const bestEl = win?.querySelector<HTMLElement>('[data-best]');
+  const messageEl = win?.querySelector<HTMLElement>('[data-message]');
+
+  const same = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
+
+  const freeCell = (body: Point[]): Point | null => {
+    const free: Point[] = [];
+    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (!body.some((p) => same(p, [x, y]))) free.push([x, y]);
+    return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+  };
+
+  const newGame = () => {
+    const body: Point[] = [[3, 3], [2, 3]];
+    return { body, dir: [1, 0] as Point, next: [1, 0] as Point, food: freeCell(body), score: 0, over: false, won: false, running: false };
+  };
+
+  let game = newGame();
+  let best = 0;
+
+  const render = () => {
+    cells.forEach((cell, i) => {
+      const at: Point = [i % SIZE, Math.floor(i / SIZE)];
+      const index = game.body.findIndex((p) => same(p, at));
+      cell.className = `cell${index === 0 ? ' head' : index > 0 ? ' body' : game.food && same(game.food, at) ? ' food' : ''}`;
+    });
+    if (scoreEl) scoreEl.textContent = String(game.score);
+    if (bestEl) bestEl.textContent = String(Math.max(best, game.score));
+    if (messageEl) {
+      messageEl.textContent = game.won ? 'you filled the board! press an arrow to play again'
+        : game.over ? 'game over. press an arrow to play again'
+        : game.running ? '' : 'press an arrow key or button to start';
+    }
+  };
+
+  const step = () => {
+    if (!win || getState(win) !== 'normal' || !game.running || game.over) return;
+    const head = game.body[0];
+    const next: Point = [head[0] + game.next[0], head[1] + game.next[1]];
+    const eats = game.food !== null && same(next, game.food);
+    const body = eats ? game.body : game.body.slice(0, -1);
+    const hitsWall = next[0] < 0 || next[1] < 0 || next[0] >= SIZE || next[1] >= SIZE;
+    if (hitsWall || body.some((p) => same(p, next))) {
+      game = { ...game, over: true, running: false };
+      best = Math.max(best, game.score);
+      return render();
+    }
+    const grown = [next, ...body];
+    const food = eats ? freeCell(grown) : game.food;
+    const won = eats && !food;
+    game = { ...game, body: grown, dir: game.next, food, score: game.score + (eats ? 1 : 0), over: won, won, running: !won };
+    if (won) best = Math.max(best, game.score);
+    render();
+  };
+
+  const steer = (dir: Point) => {
+    if (game.over) {
+      // Start again, heading the chosen way (never straight back into the tail).
+      game = { ...newGame(), running: true, next: dir[0] === -1 ? [1, 0] : dir };
+    } else if (!same(dir, [-game.dir[0], -game.dir[1]])) {
+      game = { ...game, next: dir, running: true };
+    }
+    render();
+  };
+
+  if (win) {
+    window.setInterval(step, STEP_MS);
+
+    window.addEventListener('keydown', (event) => {
+      if (getState(win) !== 'normal' || !win.classList.contains('is-focused')) return;
+      const dir = DIRECTIONS[event.key];
+      if (dir) {
+        event.preventDefault();
+        steer(dir);
+      } else if ((event.key === ' ' || event.key === 'Enter') && game.over && !(event.target as Element).closest?.('button')) {
+        event.preventDefault();
+        game = newGame();
+        render();
+      }
+    });
+
+    for (const button of win.querySelectorAll<HTMLButtonElement>('[data-steer]')) {
+      button.addEventListener('click', () => steer(DIRECTIONS[button.dataset.steer ?? '']));
+    }
+
+    // Opening snake.exe starts a new game; if it is already open, it closes and opens fresh.
+    window.addEventListener('desktop:launch', (event) => {
+      if ((event as CustomEvent<string>).detail !== 'snake') return;
+      const open = () => {
+        game = newGame();
+        render();
+        resetPosition(win);
+        setState(win, 'normal');
+      };
+      if (getState(win) === 'closed') return open();
+      setState(win, 'closed');
+      window.setTimeout(open, 80);
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .snake {
+    background: #f3f3f3;
+    border: 1px solid #8a8a8a;
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    color: #1a1a1a;
+    font-family: var(--font-ui);
+    left: 50%;
+    letter-spacing: 0;
+    overflow: hidden;
+    position: fixed;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    width: 290px;
+    z-index: 20;
+  }
+
+  .bar { align-items: center; background: #f3f3f3; display: flex; font-size: 12px; height: 32px; padding-left: 8px; }
+  .window-buttons { display: flex; height: 100%; margin-left: auto; }
+  .window-buttons button { align-items: center; background: none; border: 0; cursor: pointer; display: flex; height: 100%; justify-content: center; padding: 0; width: 46px; }
+  .window-buttons button:hover { background: #e0e0e0; }
+  .window-buttons .disabled { cursor: default; opacity: 0.4; }
+  .window-buttons .disabled:hover { background: none; }
+  .window-buttons .close:hover { background: var(--danger); }
+  .window-buttons .close:hover path { stroke: #fff; }
+
+  .lcd { background: #dcf7d0; color: #1f3527; font-family: var(--font-terminal); padding: 12px 12px 10px; }
+  .info { display: flex; font-size: 12px; font-weight: 600; justify-content: space-between; padding: 0 2px 8px; }
+  .info b { font-weight: inherit; }
+  .board { background: #dcf7d0; border: 2px solid #24382a; display: grid; grid-auto-rows: 28px; grid-template-columns: repeat(9, 28px); justify-content: center; margin: 0 auto; width: max-content; }
+  .message { font-size: 11px; margin: 0; min-height: 16px; padding-top: 8px; text-align: center; }
+
+  /* Cells: brick wall, snake body, head and food, drawn like an old LCD handheld. */
+  .cell { position: relative; }
+  .cell.wall { background: #b5d4ac; box-shadow: inset 2px 2px 0 #f2fff0, inset -2px -2px 0 #3e5a42, 0 0 0 1px #24382a; }
+  .cell.wall::after { background: #8db488; box-shadow: inset 1px 1px 0 #3e5a42, inset -1px -1px 0 #eaffea; content: ''; inset: 7px; position: absolute; }
+  .cell.body::after, .cell.head::after { background: #2a4a38; box-shadow: inset 0 0 0 2px #1a2f23, inset 3px 3px 0 #5a7e66; content: ''; inset: 3px; position: absolute; }
+  .cell.head::after { background: #13261b; inset: 2px; }
+  .cell.food::after { background: #8fae8a; box-shadow: inset 0 0 0 1.5px #2a4a38; content: ''; inset: 9px; position: absolute; }
+
+  .pad { background: #f3f3f3; display: grid; gap: 4px; grid-auto-rows: 30px; grid-template-columns: repeat(3, 38px); justify-content: center; padding: 8px 0 12px; }
+  .pad button { background: #fff; border: 1px solid #c8c8c8; border-radius: 4px; color: #1a1a1a; cursor: pointer; font: inherit; font-size: 11px; }
+  .pad button:hover { background: #eaeaea; }
+</style>

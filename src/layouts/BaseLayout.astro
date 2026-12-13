@@ -4,6 +4,7 @@ import TerminalWindow from '../components/TerminalWindow.astro';
 import MediaPlayer from '../components/MediaPlayer.astro';
 import Taskbar from '../components/Taskbar.astro';
 import DesktopIcons from '../components/DesktopIcons.astro';
+import SnakeGame from '../components/SnakeGame.astro';
 
 interface Props {
   description: string;
@@ -33,6 +34,7 @@ const active = path.startsWith('/projects') ? 'projects' : path.startsWith('/con
       </TerminalWindow>
     </div>
     <MediaPlayer />
+    <SnakeGame />
     <Taskbar />
     <script>
       import '../scripts/windows';
