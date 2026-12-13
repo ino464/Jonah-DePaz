@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import TerminalWindow from '../components/TerminalWindow.astro';
+import MediaPlayer from '../components/MediaPlayer.astro';
 
 interface Props {
   description: string;
@@ -28,5 +29,6 @@ const active = path.startsWith('/projects') ? 'projects' : path.startsWith('/con
         <slot />
       </TerminalWindow>
     </div>
+    <MediaPlayer />
   </body>
 </html>

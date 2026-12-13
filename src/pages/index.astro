@@ -55,6 +55,8 @@ if (!home) {
       <a class="see-all" href="/projects">see all projects →</a>
     </section>
 
+    <Prompt command="start parrot.mp4" id="intro-start" class="start-line" />
+
   </main>
 </BaseLayout>
 
@@ -64,9 +66,9 @@ if (!home) {
   // The page is fully rendered in the HTML, so without JavaScript nothing is hidden.
   const TICK = 30;
   const root = document.documentElement;
-  const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls']
+  const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls', '#intro-start']
     .map((id) => document.querySelector<HTMLElement>(`${id} [data-command]`));
-  const [cd, whoami, wt, ls] = commands;
+  const [cd, whoami, wt, ls, start] = commands;
   const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-intro]');
   const timers: number[] = [];
 
@@ -76,8 +78,14 @@ if (!home) {
 
   const at = (tick: number, run: () => void) => timers.push(window.setTimeout(run, tick * TICK));
 
+  // Opens the Media Player window (it lives in the layout and listens for this).
+  const launchParrot = () => window.dispatchEvent(new CustomEvent('desktop:launch', { detail: 'parrot' }));
+  let parrotLaunched = false;
+
   const finish = () => {
     timers.forEach(clearTimeout);
+    if (!parrotLaunched) launchParrot();
+    parrotLaunched = true;
     for (const el of commands) {
       if (!el) continue;
       el.textContent = el.dataset.full ?? el.textContent;
@@ -85,7 +93,7 @@ if (!home) {
     }
     cursor.remove();
     const skipHadFocus = document.activeElement === skipButton;
-    root.classList.remove('intro', 'intro-whoami', 'intro-tabs', 'intro-ls');
+    root.classList.remove('intro', 'intro-whoami', 'intro-tabs', 'intro-ls', 'intro-files');
     // The skip link vanishes with the intro, so hand its focus to the first link of the page.
     if (skipHadFocus) document.querySelector<HTMLElement>('.button-primary')?.focus();
     window.removeEventListener('keydown', onKey);
@@ -95,9 +103,9 @@ if (!home) {
     if (event.key === 'Escape') finish();
   };
 
-  // Shows the command's prompt and cursor at `showAt`, starts typing `perTick` characters
-  // each tick at `start`, and returns the tick it ends on.
-  const type = (el: HTMLElement, start: number, perTick = 1, showAt = start) => {
+  // Shows the command's prompt and cursor at `showAt`, starts typing at `start` with `perTick`
+  // characters every `every` ticks, and returns the tick it ends on.
+  const type = (el: HTMLElement, start: number, perTick = 1, showAt = start, every = 1) => {
     const text = el.dataset.full ?? '';
     const line = el.closest<HTMLElement>('.prompt');
     if (line) line.style.visibility = 'hidden';
@@ -107,12 +115,12 @@ if (!home) {
     });
     const steps = Math.ceil(text.length / perTick);
     for (let i = 1; i <= steps; i++) {
-      at(start + i, () => { el.textContent = text.slice(0, i * perTick); });
+      at(start + i * every, () => { el.textContent = text.slice(0, i * perTick); });
     }
-    return start + steps;
+    return start + steps * every;
   };
 
-  if (cd && whoami && wt && ls && root.classList.contains('intro')) {
+  if (cd && whoami && wt && ls && start && root.classList.contains('intro')) {
     for (const el of commands) {
       if (!el) continue;
       el.dataset.full = el.textContent ?? '';
@@ -131,7 +139,11 @@ if (!home) {
     const lsAt = wtDone + 12;
     at(lsAt, () => root.classList.add('intro-ls'));
     type(ls, lsAt + 14, 1, lsAt);
-    at(lsAt + 31, finish);
+    const filesAt = lsAt + 31;
+    at(filesAt, () => root.classList.add('intro-files'));
+    // Half a second after the files, `start parrot.mp4` types at its own slower pace and opens the player.
+    const startDone = type(start, filesAt + 18, 1, filesAt, 2);
+    at(startDone + 16, finish);
     skipButton?.addEventListener('click', finish);
     window.addEventListener('keydown', onKey);
   } else {
@@ -155,13 +167,15 @@ if (!home) {
   :global(html.intro:not(.intro-whoami)) .whoami-output,
   :global(html.intro:not(.intro-whoami) .wt-line),
   :global(html.intro:not(.intro-ls)) .featured,
-  :global(html.intro) .featured-heading,
-  :global(html.intro) .files,
-  :global(html.intro) .see-all,
+  :global(html.intro:not(.intro-files)) .featured-heading,
+  :global(html.intro:not(.intro-files)) .files,
+  :global(html.intro:not(.intro-files)) .see-all,
+  :global(html.intro:not(.intro-files) .start-line),
   :global(html.intro .end-prompt) { visibility: hidden; }
   :global(html.intro:not(.intro-tabs) .tab[data-spawned]) { display: none; }
 
   :global(.wt-line) { padding: 0 1.5rem 1.5rem; }
+  :global(.start-line) { padding: 0 1.5rem 1.5rem; }
 
   .whoami { padding-bottom: 40px; padding-top: 4px; }
   .whoami-output { margin-top: 1.5rem; }
@@ -191,7 +205,7 @@ if (!home) {
   .see-all:hover { text-decoration: underline; }
 
   @media (max-width: 40rem) {
-    .whoami, .featured { padding-left: 1.1rem; padding-right: 1.1rem; }
+    .intro-banner, .whoami, .featured, :global(.wt-line), :global(.start-line) { padding-left: 1.1rem; padding-right: 1.1rem; }
     .files { grid-template-columns: 1fr; }
   }
 

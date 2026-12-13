@@ -1,0 +1,149 @@
+---
+// A Windows 11 style Media Player window for parrot.mp4. It stays hidden until something
+// dispatches `desktop:launch` with detail "parrot" (the home intro's `start parrot.mp4`).
+// Launching again while it is open closes it and opens a fresh copy.
+---
+
+<div class="player" role="dialog" aria-label="parrot.mp4 video player" hidden data-media-player>
+  <video class="video" muted loop playsinline preload="none" data-src="/desktop/parrot.mp4"></video>
+
+  <div class="bar top">
+    <span class="home-icon" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="15" height="15"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round" /></svg>
+    </span>
+    <span class="app-name">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <defs><linearGradient id="media-player-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7630c" /><stop offset="1" stop-color="#c239b3" /></linearGradient></defs>
+        <circle cx="8" cy="8" r="6.6" fill="none" stroke="url(#media-player-ring)" stroke-width="1.8" />
+        <path d="M6.6 5.4v5.2L10.8 8z" fill="#fff" />
+      </svg>
+      Media Player
+    </span>
+    <span class="window-buttons">
+      <button type="button" aria-label="Minimize video"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 5h10" stroke="#fff" stroke-width="1" /></svg></button>
+      <button type="button" aria-label="Maximize video"><svg viewBox="0 0 10 10" width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#fff" stroke-width="1" /></svg></button>
+      <button type="button" class="close" aria-label="Close video"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 0l10 10M10 0 0 10" stroke="#fff" stroke-width="1" /></svg></button>
+    </span>
+  </div>
+
+  <div class="bar bottom">
+    <div class="timeline">
+      <span>0:00</span>
+      <div class="seek"><span></span><b></b></div>
+      <span>0:00</span>
+    </div>
+    <div class="controls">
+      <span class="title">parrot.mp4</span>
+      <span class="middle">
+        <button type="button" class="dim" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 4.5h2.5c1.5 0 2.5.8 3.3 2l1.4 2.5c.8 1.2 1.8 2 3.3 2H14M2 11.5h2.5c1 0 1.8-.4 2.4-1M9.1 5.5c.6-.6 1.4-1 2.4-1H14M12 2.5l2 2-2 2M12 9.5l2 2-2 2" /></svg></button>
+        <button type="button" aria-label="Restart"><svg viewBox="0 0 16 16"><path d="M3.5 3v10" stroke-width="1.6" /><path d="M12.5 3.2v9.6L5.8 8z" fill="currentColor" stroke="none" /></svg></button>
+        <button type="button" aria-label="Back 10 seconds"><svg viewBox="0 0 16 16"><path d="M3.2 6.2A5.2 5.2 0 1 1 3 9.5M3 2.8v3.4h3.4" /><text x="8.6" y="11.3" font-size="5.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Segoe UI,sans-serif">10</text></svg></button>
+        <button type="button" class="play-pause" aria-label="Pause"><svg viewBox="0 0 16 16"><rect x="3.5" y="2.5" width="3" height="11" rx="1" /><rect x="9.5" y="2.5" width="3" height="11" rx="1" /></svg></button>
+        <button type="button" aria-label="Forward 30 seconds"><svg viewBox="0 0 16 16"><path d="M12.8 6.2A5.2 5.2 0 1 0 13 9.5M13 2.8v3.4H9.6" /><text x="7.4" y="11.3" font-size="5.2" text-anchor="middle" fill="currentColor" stroke="none" font-family="Segoe UI,sans-serif">30</text></svg></button>
+        <button type="button" class="dim" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M12.5 3v10" stroke-width="1.6" /><path d="M3.5 3.2v9.6L10.2 8z" fill="currentColor" stroke="none" /></svg></button>
+        <button type="button" aria-label="Turn off repeat"><svg viewBox="0 0 16 16"><path d="M3 8V6.5A2 2 0 0 1 5 4.5h8M11 2.5l2 2-2 2M13 8v1.5a2 2 0 0 1-2 2H3M5 13.5l-2-2 2-2" /></svg></button>
+      </span>
+      <span class="right">
+        <button type="button" aria-label="Captions"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" /><path d="M4 8.5h3M8.5 8.5h3.5M4 10.5h5" /></svg></button>
+        <button type="button" aria-label="Unmute"><svg viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2zM10.5 6l4 4M14.5 6l-4 4" /></svg></button>
+        <button type="button" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" /></svg></button>
+        <button type="button" aria-label="Mini player"><svg viewBox="0 0 16 16"><path d="M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3" /><rect x="8.5" y="2.5" width="5" height="4" rx=".5" /></svg></button>
+        <button type="button" aria-label="More options"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="13" cy="8" r=".9" fill="currentColor" /></svg></button>
+      </span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const player = document.querySelector<HTMLElement>('[data-media-player]');
+  const video = player?.querySelector<HTMLVideoElement>('video');
+
+  const open = () => {
+    if (!player || !video) return;
+    player.hidden = false;
+    // Restart the pop-in animation and the clip, like a freshly started app.
+    player.classList.remove('popping');
+    void player.offsetWidth;
+    player.classList.add('popping');
+    if (!video.getAttribute('src')) video.src = video.dataset.src ?? '';
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  };
+
+  const launch = () => {
+    if (!player || !video) return;
+    if (player.hidden) return open();
+    // Already running: close it, then open a fresh copy.
+    video.pause();
+    player.hidden = true;
+    window.setTimeout(open, 80);
+  };
+
+  window.addEventListener('desktop:launch', (event) => {
+    if ((event as CustomEvent<string>).detail === 'parrot') launch();
+  });
+</script>
+
+<style>
+  .player {
+    aspect-ratio: 4 / 3;
+    background: #000;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-family: var(--font-ui);
+    letter-spacing: 0;
+    overflow: hidden;
+    position: absolute;
+    right: 28px;
+    top: 28px;
+    width: min(470px, calc(100vw - 32px));
+    z-index: 30;
+  }
+  .player[hidden] { display: none; }
+  .player.popping { animation: pop-in 0.22s ease-out; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(-12px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+  .video { background: #000; height: 100%; inset: 0; object-fit: contain; position: absolute; width: 100%; }
+
+  .bar { -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); background: rgba(44, 44, 44, 0.72); left: 0; position: absolute; right: 0; z-index: 2; }
+
+  .top { align-items: center; display: flex; font-size: 12px; height: 32px; top: 0; }
+  .home-icon { align-items: center; display: flex; height: 32px; justify-content: center; width: 40px; }
+  .app-name { align-items: center; display: flex; gap: 10px; margin-left: 4px; }
+  .window-buttons { display: flex; height: 100%; margin-left: auto; }
+  .window-buttons button { align-items: center; background: none; border: 0; color: #fff; cursor: pointer; display: flex; height: 100%; justify-content: center; padding: 0; width: 46px; }
+  .window-buttons button:hover { background: rgba(255, 255, 255, 0.08); }
+  .window-buttons .close:hover { background: var(--danger); }
+
+  .bottom { bottom: 0; padding: 8px 14px; }
+  .timeline { align-items: center; display: flex; font-size: 11px; gap: 14px; }
+  .seek { background: rgba(255, 255, 255, 0.55); border-radius: 2px; cursor: pointer; flex: 1; height: 3px; position: relative; }
+  .seek::before { bottom: -8px; content: ''; left: 0; position: absolute; right: 0; top: -8px; }
+  .seek span { background: #f7630c; border-radius: 2px; bottom: 0; left: 0; position: absolute; top: 0; width: 0; }
+  .seek b { background: #f7630c; border-radius: 50%; box-shadow: 0 0 0 3px #454545; height: 12px; left: 0; margin: -6px 0 0 -6px; position: absolute; top: 50%; width: 12px; }
+
+  .controls { align-items: center; display: grid; gap: 6px; grid-template-columns: 1fr auto 1fr; margin-top: 6px; }
+  .title { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .middle, .right { align-items: center; display: flex; gap: 2px; }
+  .right { justify-content: flex-end; }
+  .controls button { align-items: center; background: none; border: 0; border-radius: 4px; color: #fff; cursor: pointer; display: flex; height: 30px; justify-content: center; padding: 0; width: 26px; }
+  .controls button:hover { background: rgba(255, 255, 255, 0.08); }
+  .controls button.dim { cursor: default; opacity: 0.4; }
+  .controls button.dim:hover { background: none; }
+  .controls svg { fill: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.4; width: 16px; }
+  .controls .play-pause { background: linear-gradient(#2c2c2c, #2c2c2c) padding-box, linear-gradient(135deg, #f7630c, #c239b3) border-box; border: 2.5px solid transparent; border-radius: 50%; height: 38px; margin: 0 4px; width: 38px; }
+  .controls .play-pause svg { fill: #fff; height: 14px; stroke: none; width: 14px; }
+
+  @media (max-width: 40rem) {
+    .player { right: 16px; top: 16px; }
+    .controls { grid-template-columns: auto; }
+    .title, .right { display: none; }
+    .middle { justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .player.popping { animation: none; }
+  }
+</style>
