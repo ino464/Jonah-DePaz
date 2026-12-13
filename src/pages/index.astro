@@ -42,7 +42,7 @@ if (!home) {
     <Prompt command="wt -w 0 nt --title projects ; nt --title contact" id="intro-wt" class="wt-line" />
 
     <section class="featured" aria-labelledby="featured-heading">
-      <Prompt command="ls featured" />
+      <Prompt command="ls featured" id="intro-ls" />
       <p class="featured-heading" id="featured-heading">Featured projects</p>
       <div class="files">
         {featuredProjects.map((project) => (
@@ -64,9 +64,9 @@ if (!home) {
   // The page is fully rendered in the HTML, so without JavaScript nothing is hidden.
   const TICK = 30;
   const root = document.documentElement;
-  const commands = ['#intro-cd', '#intro-whoami', '#intro-wt']
+  const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls']
     .map((id) => document.querySelector<HTMLElement>(`${id} [data-command]`));
-  const [cd, whoami, wt] = commands;
+  const [cd, whoami, wt, ls] = commands;
   const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-intro]');
   const timers: number[] = [];
 
@@ -84,15 +84,16 @@ if (!home) {
       el.closest<HTMLElement>('.prompt')?.style.removeProperty('visibility');
     }
     cursor.remove();
-    root.classList.remove('intro', 'intro-whoami', 'intro-tabs');
+    root.classList.remove('intro', 'intro-whoami', 'intro-tabs', 'intro-ls');
   };
 
-  // Shows the command's prompt at `start`, types `perTick` characters each tick, and returns the tick it ends on.
-  const type = (el: HTMLElement, start: number, perTick = 1) => {
+  // Shows the command's prompt and cursor at `showAt`, starts typing `perTick` characters
+  // each tick at `start`, and returns the tick it ends on.
+  const type = (el: HTMLElement, start: number, perTick = 1, showAt = start) => {
     const text = el.dataset.full ?? '';
     const line = el.closest<HTMLElement>('.prompt');
     if (line) line.style.visibility = 'hidden';
-    at(start, () => {
+    at(showAt, () => {
       line?.style.removeProperty('visibility');
       el.after(cursor);
     });
@@ -103,7 +104,7 @@ if (!home) {
     return start + steps;
   };
 
-  if (cd && whoami && wt && root.classList.contains('intro')) {
+  if (cd && whoami && wt && ls && root.classList.contains('intro')) {
     for (const el of commands) {
       if (!el) continue;
       el.dataset.full = el.textContent ?? '';
@@ -118,7 +119,11 @@ if (!home) {
     });
     const wtDone = type(wt, outputAt + 10, 2);
     at(wtDone + 6, () => root.classList.add('intro-tabs'));
-    at(wtDone + 12, finish);
+    // The ls prompt waits with a blinking cursor, types, then the heading and files appear together.
+    const lsAt = wtDone + 12;
+    at(lsAt, () => root.classList.add('intro-ls'));
+    type(ls, lsAt + 14, 1, lsAt);
+    at(lsAt + 31, finish);
     skipButton?.addEventListener('click', finish);
   } else {
     finish();
@@ -138,7 +143,10 @@ if (!home) {
   /* While the intro types, each part stays hidden until its command has run. */
   :global(html.intro:not(.intro-whoami)) .whoami-output,
   :global(html.intro:not(.intro-whoami) .wt-line),
-  :global(html.intro) .featured,
+  :global(html.intro:not(.intro-ls)) .featured,
+  :global(html.intro) .featured-heading,
+  :global(html.intro) .files,
+  :global(html.intro) .see-all,
   :global(html.intro .end-prompt) { visibility: hidden; }
   :global(html.intro:not(.intro-tabs) .tab[data-spawned]) { display: none; }
 
