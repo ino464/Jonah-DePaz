@@ -140,3 +140,31 @@ export function resetPosition(win: HTMLElement) {
   win.style.removeProperty('--drag-x');
   win.style.removeProperty('--drag-y');
 }
+
+// The terminal is drawn fresh by every page, so carry its position and state over when the
+// page changes (the other windows are kept as they are by the layout).
+let carried: Record<string, string> | null = null;
+let carriedFocus = false;
+
+document.addEventListener('astro:before-swap', () => {
+  const terminal = getWindow('terminal');
+  carried = terminal ? { ...terminal.dataset } : null;
+  carriedFocus = terminal?.classList.contains('is-focused') ?? false;
+});
+
+document.addEventListener('astro:after-swap', () => {
+  const terminal = getWindow('terminal');
+  if (!terminal || !carried) return;
+  for (const key of ['windowState', 'restoreState', 'dragX', 'dragY'] as const) {
+    if (carried[key] !== undefined) terminal.dataset[key] = carried[key];
+  }
+  if (carried.dragX) terminal.style.setProperty('--drag-x', `${carried.dragX}px`);
+  if (carried.dragY) terminal.style.setProperty('--drag-y', `${carried.dragY}px`);
+  const max = terminal.querySelector<HTMLElement>('[data-window-action="maximize"]');
+  max?.setAttribute('aria-label', getState(terminal) === 'maximized' ? 'Restore down' : 'Maximize');
+  if (carriedFocus && isVisible(terminal)) focusWindow(terminal);
+  else {
+    terminal.style.zIndex = String(BACK);
+    announce();
+  }
+});

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import TerminalWindow from '../components/TerminalWindow.astro';
 import MediaPlayer from '../components/MediaPlayer.astro';
 import Taskbar from '../components/Taskbar.astro';
@@ -17,25 +18,31 @@ const active = path.startsWith('/projects') ? 'projects' : path.startsWith('/con
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#3f86e6" />
     <title>{title}</title>
+    <ClientRouter />
   </head>
   <body>
-    <div class="wallpaper" aria-hidden="true"><i></i></div>
-    <DesktopIcons />
+    <script is:inline>window.siteStartPath = window.siteStartPath || location.pathname;</script>
+    <!-- Pages change without a reload (ClientRouter), so everything outside the terminal is kept
+         as is: the wallpaper, the desktop icons, open apps, the video and the taskbar. -->
+    <div class="wallpaper" aria-hidden="true" transition:persist="wallpaper"><i></i></div>
     <div class="desktop">
       <TerminalWindow active={active}>
         <slot />
       </TerminalWindow>
     </div>
-    <MediaPlayer />
-    <SnakeGame />
-    <Taskbar />
+    <div transition:persist="desktop-apps">
+      <DesktopIcons />
+      <MediaPlayer />
+      <SnakeGame />
+      <Taskbar />
+    </div>
     <script>
       import '../scripts/windows';
     </script>

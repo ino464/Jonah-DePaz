@@ -49,6 +49,7 @@ const tabs = [
 </div>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
   import { getState, getWindow, resetPosition, setState } from '../scripts/windows';
 
   // Opening Terminal (from the desktop, or the taskbar while it is closed) starts it fresh on
@@ -59,7 +60,11 @@ const tabs = [
     if (!win) return;
     const start = () => {
       if (window.location.pathname !== '/') {
-        window.location.href = '/';
+        // Home picks this up and plays the intro once it has loaded.
+        (window as Window & { replayIntro?: boolean }).replayIntro = true;
+        resetPosition(win);
+        setState(win, 'normal');
+        navigate('/');
         return;
       }
       resetPosition(win);

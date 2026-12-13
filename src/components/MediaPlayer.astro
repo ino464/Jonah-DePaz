@@ -154,6 +154,12 @@
     if ((event as CustomEvent<{ state: string }>).detail.state === 'closed') video?.pause();
   });
 
+  // Changing pages moves the kept player into the new page, which pauses the video in some
+  // browsers. Pick up where it was.
+  let wasPlaying = false;
+  document.addEventListener('astro:before-swap', () => { wasPlaying = !!video && !video.paused; });
+  document.addEventListener('astro:after-swap', () => { if (wasPlaying) video?.play().catch(() => {}); });
+
   window.addEventListener('desktop:launch', (event) => {
     if ((event as CustomEvent<string>).detail === 'parrot') launch();
   });

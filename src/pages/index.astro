@@ -15,7 +15,19 @@ if (!home) {
 
 <BaseLayout title={home.data.title} description={home.data.intro}>
   <main>
-    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');</script>
+    <script is:inline data-astro-rerun>
+      // The intro plays when the site starts on home, or when Terminal is opened again. Coming
+      // back to home from another tab just shows the page. This runs before the page is shown.
+      (function () {
+        var w = window;
+        w.introPending = Boolean(w.replayIntro || (w.siteStartPath === '/' && !w.introPlayed));
+        w.introPlayed = true;
+        w.replayIntro = false;
+        if (w.introPending && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('intro');
+        }
+      })();
+    </script>
     <div class="intro-banner">
       <p>Jonah DePaz Portfolio [Version 2026.12]<br />(c) Jonah DePaz. All rights reserved.</p>
       <button class="skip" type="button" data-skip-intro aria-keyshortcuts="Escape"><u>Skip intro</u> <span class="dim">(Esc)</span></button>
@@ -61,108 +73,141 @@ if (!home) {
 </BaseLayout>
 
 <script>
-  // Types "cd jonah-depaz", pauses, types "whoami" and shows its output, then types the
-  // wt command that opens the projects and contact tabs, then reveals the rest of the page.
+  // Types "cd jonah-depaz", pauses, types "whoami" and shows its output, types the wt command
+  // that opens the projects and contact tabs, types `ls featured` and shows the files, then
+  // types `start parrot.mp4`, which opens the Media Player.
   // The page is fully rendered in the HTML, so without JavaScript nothing is hidden.
   // Opening Terminal again from the desktop or the taskbar replays it (`terminal:replay`).
   const TICK = 30;
+  const INTRO_CLASSES = ['intro', 'intro-whoami', 'intro-tabs', 'intro-ls', 'intro-files'];
   const root = document.documentElement;
-  const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls', '#intro-start']
-    .map((id) => document.querySelector<HTMLElement>(`${id} [data-command]`));
-  const [cd, whoami, wt, ls, start] = commands;
-  const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-intro]');
   const timers: number[] = [];
+  const at = (tick: number, run: () => void) => timers.push(window.setTimeout(run, tick * TICK));
+  const launchParrot = () => window.dispatchEvent(new CustomEvent('desktop:launch', { detail: 'parrot' }));
 
   const cursor = document.createElement('span');
   cursor.className = 'cursor';
   cursor.setAttribute('aria-hidden', 'true');
 
-  const at = (tick: number, run: () => void) => timers.push(window.setTimeout(run, tick * TICK));
+  // Stops whatever intro is running, and returns a function that ends it (`finish`).
+  let stop = () => {};
 
-  // Opens the Media Player window (it lives in the layout and listens for this).
-  const launchParrot = () => window.dispatchEvent(new CustomEvent('desktop:launch', { detail: 'parrot' }));
-  let parrotLaunched = false;
+  // Sets up the intro for the home page that is showing now. Pages change without a reload,
+  // so this runs for each visit to home, with that visit's elements.
+  const setup = () => {
+    const page = document.querySelector<HTMLElement>('.whoami');
+    if (!page || page.dataset.introReady) return;
+    page.dataset.introReady = 'true';
+    stop();
 
-  const finish = () => {
-    timers.forEach(clearTimeout);
-    if (!parrotLaunched) launchParrot();
-    parrotLaunched = true;
-    for (const el of commands) {
-      if (!el) continue;
-      el.textContent = el.dataset.full ?? el.textContent;
-      el.closest<HTMLElement>('.prompt')?.style.removeProperty('visibility');
-    }
-    cursor.remove();
-    const skipHadFocus = document.activeElement === skipButton;
-    root.classList.remove('intro', 'intro-whoami', 'intro-tabs', 'intro-ls', 'intro-files');
-    // The skip link vanishes with the intro, so hand its focus to the first link of the page.
-    if (skipHadFocus) document.querySelector<HTMLElement>('.button-primary')?.focus();
-    window.removeEventListener('keydown', onKey);
-    skipButton?.removeEventListener('click', finish);
-  };
+    const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls', '#intro-start']
+      .map((id) => document.querySelector<HTMLElement>(`${id} [data-command]`));
+    const [cd, whoami, wt, ls, start] = commands;
+    const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-intro]');
+    let parrotPending = false;
 
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') finish();
-  };
-
-  // Shows the command's prompt and cursor at `showAt`, starts typing at `start` with `perTick`
-  // characters every `every` ticks, and returns the tick it ends on.
-  const type = (el: HTMLElement, start: number, perTick = 1, showAt = start, every = 1) => {
-    const text = el.dataset.full ?? '';
-    const line = el.closest<HTMLElement>('.prompt');
-    if (line) line.style.visibility = 'hidden';
-    at(showAt, () => {
-      line?.style.removeProperty('visibility');
-      el.after(cursor);
-    });
-    const steps = Math.ceil(text.length / perTick);
-    for (let i = 1; i <= steps; i++) {
-      at(start + i * every, () => { el.textContent = text.slice(0, i * perTick); });
-    }
-    return start + steps * every;
-  };
-
-  const play = () => {
-    if (!cd || !whoami || !wt || !ls || !start) return;
-    for (const el of commands) {
-      if (!el) continue;
-      el.dataset.full ??= el.textContent ?? '';
-      el.textContent = '';
-    }
-    const cdDone = type(cd, 1);
-    const whoamiDone = type(whoami, cdDone + 8);
-    const outputAt = whoamiDone + 5;
-    at(outputAt, () => {
+    const finish = () => {
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      for (const el of commands) {
+        if (!el) continue;
+        el.textContent = el.dataset.full ?? el.textContent;
+        el.closest<HTMLElement>('.prompt')?.style.removeProperty('visibility');
+      }
       cursor.remove();
-      root.classList.add('intro-whoami');
-    });
-    const wtDone = type(wt, outputAt + 10, 2);
-    at(wtDone + 6, () => root.classList.add('intro-tabs'));
-    // The ls prompt waits with a blinking cursor, types, then the heading and files appear together.
-    const lsAt = wtDone + 12;
-    at(lsAt, () => root.classList.add('intro-ls'));
-    type(ls, lsAt + 14, 1, lsAt);
-    const filesAt = lsAt + 31;
-    at(filesAt, () => root.classList.add('intro-files'));
-    // Half a second after the files, `start parrot.mp4` types at its own slower pace and opens the player.
-    const startDone = type(start, filesAt + 18, 1, filesAt, 2);
-    at(startDone + 16, finish);
-    skipButton?.addEventListener('click', finish);
-    window.addEventListener('keydown', onKey);
+      const skipHadFocus = document.activeElement === skipButton;
+      root.classList.remove(...INTRO_CLASSES);
+      // The skip link vanishes with the intro, so hand its focus to the first link of the page.
+      if (skipHadFocus) document.querySelector<HTMLElement>('.button-primary')?.focus();
+      window.removeEventListener('keydown', onKey);
+      skipButton?.removeEventListener('click', finish);
+      if (parrotPending) launchParrot();
+      parrotPending = false;
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') finish();
+    };
+
+    // Shows the command's prompt and cursor at `showAt`, starts typing at `begin` with `perTick`
+    // characters every `every` ticks, and returns the tick it ends on.
+    const type = (el: HTMLElement, begin: number, perTick = 1, showAt = begin, every = 1) => {
+      const text = el.dataset.full ?? '';
+      const line = el.closest<HTMLElement>('.prompt');
+      if (line) line.style.visibility = 'hidden';
+      at(showAt, () => {
+        line?.style.removeProperty('visibility');
+        el.after(cursor);
+      });
+      const steps = Math.ceil(text.length / perTick);
+      for (let i = 1; i <= steps; i++) {
+        at(begin + i * every, () => { el.textContent = text.slice(0, i * perTick); });
+      }
+      return begin + steps * every;
+    };
+
+    const play = () => {
+      if (!cd || !whoami || !wt || !ls || !start) return finish();
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      parrotPending = true;
+      root.classList.remove(...INTRO_CLASSES);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+      root.classList.add('intro');
+      for (const el of commands) {
+        if (!el) continue;
+        el.dataset.full ??= el.textContent ?? '';
+        el.textContent = '';
+      }
+      const cdDone = type(cd, 1);
+      const whoamiDone = type(whoami, cdDone + 8);
+      const outputAt = whoamiDone + 5;
+      at(outputAt, () => {
+        cursor.remove();
+        root.classList.add('intro-whoami');
+      });
+      const wtDone = type(wt, outputAt + 10, 2);
+      at(wtDone + 6, () => root.classList.add('intro-tabs'));
+      // The ls prompt waits with a blinking cursor, types, then the heading and files appear together.
+      const lsAt = wtDone + 12;
+      at(lsAt, () => root.classList.add('intro-ls'));
+      type(ls, lsAt + 14, 1, lsAt);
+      const filesAt = lsAt + 31;
+      at(filesAt, () => root.classList.add('intro-files'));
+      // Half a second after the files, `start parrot.mp4` types at its own slower pace and opens the player.
+      const startDone = type(start, filesAt + 18, 1, filesAt, 2);
+      at(startDone + 16, finish);
+      skipButton?.addEventListener('click', finish);
+      window.addEventListener('keydown', onKey);
+    };
+
+    stop = () => {
+      parrotPending = false;
+      finish();
+    };
+    replay = play;
+
+    const w = window as Window & { introPending?: boolean };
+    if (w.introPending) {
+      w.introPending = false;
+      play();
+    } else {
+      finish();
+    }
   };
 
-  if (root.classList.contains('intro')) play();
-  else finish();
+  let replay = () => {};
 
-  window.addEventListener('terminal:replay', () => {
-    timers.forEach(clearTimeout);
-    timers.length = 0;
-    parrotLaunched = false;
-    root.classList.remove('intro-whoami', 'intro-tabs', 'intro-ls', 'intro-files');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-    root.classList.add('intro');
-    play();
+  // Leaving home mid-intro ends it quietly, without opening the player.
+  document.addEventListener('astro:before-swap', () => {
+    stop();
+    stop = () => {};
+    replay = () => {};
   });
+  document.addEventListener('astro:page-load', setup);
+  setup();
+
+  window.addEventListener('terminal:replay', () => replay());
 </script>
 
 <style>
