@@ -26,13 +26,14 @@ const archivedProjects = sortProjects(allProjects.filter((project) => project.da
     <p class="dim count">{projects.length} File(s)</p>
 
     {archivedProjects.length > 0 && (
-      <div class="archive-separator" aria-labelledby="archive-title">
-        <h2 id="archive-title" class="label">Archive</h2>
-      </div>
+      <section class="archive" aria-labelledby="archive-title">
+        <h2 id="archive-title" class="dim">&nbsp;Directory of C:\Users\jonah\jonah-depaz\projects\archive</h2>
+        <div class="listing">
+          {archivedProjects.map((project) => <ProjectRow project={project} />)}
+        </div>
+        <p class="dim count">{archivedProjects.length} File(s)</p>
+      </section>
     )}
-    <div class="listing">
-      {archivedProjects.map((project) => <ProjectRow project={project} />)}
-    </div>
   </main>
 </BaseLayout>
 
@@ -43,8 +44,8 @@ const archivedProjects = sortProjects(allProjects.filter((project) => project.da
   .dim { color: var(--term-dim); font-size: 13px; margin: 0 0 8px; }
   .count { margin-top: 8px; }
 
-  .archive-separator { border-top: 1px solid var(--accent); margin-top: 4rem; padding-top: 1rem; }
-  .archive-separator h2 { color: var(--accent); margin: 0; }
+  .archive { margin-top: 32px; }
+  .archive h2 { font-weight: 400; letter-spacing: 0; line-height: 1.5; }
 
   @media (max-width: 40rem) {
     .projects-page { padding: 1rem 1.1rem 2rem; }
