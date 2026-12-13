@@ -15,10 +15,10 @@ if (!home) {
 
 <BaseLayout title={home.data.title} description={home.data.intro}>
   <main>
-    <script is:inline>document.documentElement.classList.add('intro');</script>
+    <script is:inline>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');</script>
     <div class="intro-banner">
       <p>Jonah DePaz Portfolio [Version 2026.12]<br />(c) Jonah DePaz. All rights reserved.</p>
-      <button class="skip" type="button" data-skip-intro>Skip intro</button>
+      <button class="skip" type="button" data-skip-intro aria-keyshortcuts="Escape"><u>Skip intro</u> <span class="dim">(Esc)</span></button>
       <Prompt command="cd jonah-depaz" path="" id="intro-cd" />
     </div>
 
@@ -84,7 +84,15 @@ if (!home) {
       el.closest<HTMLElement>('.prompt')?.style.removeProperty('visibility');
     }
     cursor.remove();
+    const skipHadFocus = document.activeElement === skipButton;
     root.classList.remove('intro', 'intro-whoami', 'intro-tabs', 'intro-ls');
+    // The skip link vanishes with the intro, so hand its focus to the first link of the page.
+    if (skipHadFocus) document.querySelector<HTMLElement>('.button-primary')?.focus();
+    window.removeEventListener('keydown', onKey);
+  };
+
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') finish();
   };
 
   // Shows the command's prompt and cursor at `showAt`, starts typing `perTick` characters
@@ -125,6 +133,7 @@ if (!home) {
     type(ls, lsAt + 14, 1, lsAt);
     at(lsAt + 31, finish);
     skipButton?.addEventListener('click', finish);
+    window.addEventListener('keydown', onKey);
   } else {
     finish();
   }
@@ -135,8 +144,10 @@ if (!home) {
 
   .intro-banner { padding-top: 1rem; }
   .intro-banner p { color: var(--term-text); font-size: 15px; line-height: 1.5; margin: 0; }
-  .skip { background: none; border: 0; color: var(--term-text); cursor: pointer; display: none; font: inherit; font-size: 15px; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .skip { background: none; border: 0; color: var(--term-text); cursor: pointer; display: none; font: inherit; font-size: 15px; min-height: 44px; padding: 0; }
+  .skip u { text-underline-offset: 3px; }
   .skip:hover { color: #f9f1a5; }
+  .skip .dim { color: var(--term-dim); }
   :global(html.intro) .skip { display: block; }
   .intro-banner :global(#intro-cd) { margin-top: 18px; }
 
@@ -182,5 +193,10 @@ if (!home) {
   @media (max-width: 40rem) {
     .whoami, .featured { padding-left: 1.1rem; padding-right: 1.1rem; }
     .files { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .social { transition: none; }
+    .social:hover { transform: none; }
   }
 </style>
