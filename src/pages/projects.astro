@@ -16,35 +16,37 @@ const archivedProjects = sortProjects(allProjects.filter((project) => project.da
   description="A selection of software projects by Jonah DePaz."
 >
   <main class="projects-page">
-    <header class="page-intro">
-      <p class="label eyebrow">Work</p>
-      <h1>Projects</h1>
-      <p>A growing collection of things I’ve designed and built.</p>
-    </header>
+    <h1>Projects</h1>
+    <p class="comment"># a growing collection of things I’ve designed and built</p>
 
-    <div class="project-list">
+    <p class="dim">&nbsp;Directory of C:\Users\jonah\jonah-depaz\projects</p>
+    <div class="listing">
       {projects.map((project) => <ProjectRow project={project} />)}
-      {archivedProjects.length > 0 && (
-        <div class="archive-separator" aria-labelledby="archive-title">
-          <h2 id="archive-title" class="label">Archive</h2>
-        </div>
-      )}
+    </div>
+    <p class="dim count">{projects.length} File(s)</p>
+
+    {archivedProjects.length > 0 && (
+      <div class="archive-separator" aria-labelledby="archive-title">
+        <h2 id="archive-title" class="label">Archive</h2>
+      </div>
+    )}
+    <div class="listing">
       {archivedProjects.map((project) => <ProjectRow project={project} />)}
     </div>
   </main>
 </BaseLayout>
 
 <style>
-  .projects-page { margin: 0 auto; max-width: var(--max-width); padding: 4rem 1.5rem 7rem; }
-  .page-intro { border-bottom: 1px solid var(--line); max-width: 42rem; padding-bottom: 4rem; }
-  .eyebrow { color: var(--accent-deep); }
-  .page-intro > p:last-child { color: var(--ink-soft); font-size: 1.15rem; line-height: 1.6; }
+  .projects-page { padding: 1rem 1.5rem 2.5rem; }
+  h1 { color: var(--term-bright); font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; margin-bottom: 4px; }
+  .comment { color: var(--term-dim); font-size: 13px; margin-bottom: 20px; }
+  .dim { color: var(--term-dim); font-size: 13px; margin: 0 0 8px; }
+  .count { margin-top: 8px; }
 
-  .project-list { max-width: 52rem; }
   .archive-separator { border-top: 1px solid var(--accent); margin-top: 4rem; padding-top: 1rem; }
   .archive-separator h2 { color: var(--accent); margin: 0; }
+
   @media (max-width: 40rem) {
-    .projects-page { padding: 3rem 1.1rem 5rem; }
-    .page-intro { padding-bottom: 3rem; }
+    .projects-page { padding: 1rem 1.1rem 2rem; }
   }
 </style>
