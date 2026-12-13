@@ -50,7 +50,7 @@ body { background: var(--desktop-blue); margin: 0; min-height: 100vh; }
   to { transform: scale(1.06); }
 }
 
-.desktop { padding: 40px 20px 64px; position: relative; z-index: 1; }
+.desktop { padding: 40px 20px 64px; position: relative; }
 
 .window {
   background: var(--term-bg);
@@ -60,7 +60,26 @@ body { background: var(--desktop-blue); margin: 0; min-height: 100vh; }
   margin: 0 auto;
   max-width: 1000px;
   overflow: hidden;
+  position: relative;
+  z-index: 20;
 }
+
+/* Window states, set by src/scripts/windows.ts */
+[data-window-state='minimized'], [data-window-state='closed'] { display: none !important; }
+.window[data-window-state='maximized'] {
+  border: 0;
+  border-radius: 0;
+  bottom: var(--taskbar-height, 0px);
+  left: 0;
+  max-width: none;
+  overflow: auto;
+  position: fixed;
+  right: 0;
+  top: 0;
+}
+.when-maximized { display: none; }
+[data-window-state='maximized'] .when-maximized { display: block; }
+[data-window-state='maximized'] .when-normal { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .wallpaper i { animation: none; }

@@ -4,7 +4,7 @@
 // Launching again while it is open closes it and opens a fresh copy.
 ---
 
-<div class="player" role="dialog" aria-label="parrot.mp4 video player" hidden data-media-player>
+<div class="player" role="dialog" aria-label="parrot.mp4 video player" data-window="parrot" data-window-state="closed" data-media-player>
   <video class="video" muted loop playsinline preload="none" data-src="/desktop/parrot.mp4" data-action="toggle-play"></video>
 
   <div class="bar top">
@@ -20,9 +20,9 @@
       Media Player
     </span>
     <span class="window-buttons">
-      <button type="button" aria-label="Minimize video"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 5h10" stroke="#fff" stroke-width="1" /></svg></button>
-      <button type="button" aria-label="Maximize video"><svg viewBox="0 0 10 10" width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#fff" stroke-width="1" /></svg></button>
-      <button type="button" class="close" aria-label="Close video"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 0l10 10M10 0 0 10" stroke="#fff" stroke-width="1" /></svg></button>
+      <button type="button" aria-label="Minimize" data-window-action="minimize"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 5h10" stroke="#fff" stroke-width="1" /></svg></button>
+      <button type="button" aria-label="Maximize" data-window-action="maximize"><svg class="when-normal" viewBox="0 0 10 10" width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#fff" stroke-width="1" /></svg><svg class="when-maximized" viewBox="0 0 10 10" width="10" height="10"><path d="M2.5 2.5V.5h7v7h-2" fill="none" stroke="#fff" stroke-width="1" /><rect x=".5" y="2.5" width="7" height="7" fill="none" stroke="#fff" stroke-width="1" /></svg></button>
+      <button type="button" class="close" aria-label="Close" data-window-action="close"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M0 0l10 10M10 0 0 10" stroke="#fff" stroke-width="1" /></svg></button>
     </span>
   </div>
 
@@ -47,7 +47,7 @@
         <button type="button" aria-label="Captions"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" /><path d="M4 8.5h3M8.5 8.5h3.5M4 10.5h5" /></svg></button>
         <button type="button" aria-label="Unmute" data-action="toggle-mute"><svg class="when-sound" viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2zM10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" /></svg><svg class="when-muted" viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2zM10.5 6l4 4M14.5 6l-4 4" /></svg></button>
         <button type="button" aria-label="Full screen" data-action="fullscreen"><svg viewBox="0 0 16 16"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" /></svg></button>
-        <button type="button" aria-label="Mini player"><svg viewBox="0 0 16 16"><path d="M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3" /><rect x="8.5" y="2.5" width="5" height="4" rx=".5" /></svg></button>
+        <button type="button" aria-label="Mini player" data-window-action="minimize"><svg viewBox="0 0 16 16"><path d="M6.5 2.5h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-3" /><rect x="8.5" y="2.5" width="5" height="4" rx=".5" /></svg></button>
         <button type="button" aria-label="More options"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="13" cy="8" r=".9" fill="currentColor" /></svg></button>
       </span>
     </div>
@@ -55,12 +55,14 @@
 </div>
 
 <script>
+  import { getState, setState } from '../scripts/windows';
+
   const player = document.querySelector<HTMLElement>('[data-media-player]');
   const video = player?.querySelector<HTMLVideoElement>('video');
 
   const open = () => {
     if (!player || !video) return;
-    player.hidden = false;
+    setState(player, 'normal');
     // Restart the pop-in animation and the clip, like a freshly started app.
     player.classList.remove('popping');
     void player.offsetWidth;
@@ -74,10 +76,9 @@
 
   const launch = () => {
     if (!player || !video) return;
-    if (player.hidden) return open();
+    if (getState(player) === 'closed') return open();
     // Already running: close it, then open a fresh copy.
-    video.pause();
-    player.hidden = true;
+    setState(player, 'closed');
     window.setTimeout(open, 80);
   };
 
@@ -147,6 +148,11 @@
     render();
   }
 
+  // A closed player stops playing; a minimized one keeps going, like the real app.
+  player?.addEventListener('window:state', (event) => {
+    if ((event as CustomEvent<{ state: string }>).detail.state === 'closed') video?.pause();
+  });
+
   window.addEventListener('desktop:launch', (event) => {
     if ((event as CustomEvent<string>).detail === 'parrot') launch();
   });
@@ -169,7 +175,7 @@
     width: min(470px, calc(100vw - 32px));
     z-index: 30;
   }
-  .player[hidden] { display: none; }
+  .player[data-window-state='maximized'] { aspect-ratio: auto; border-radius: 0; bottom: var(--taskbar-height, 0px); left: 0; position: fixed; right: 0; top: 0; width: auto; }
   .player.popping { animation: pop-in 0.22s ease-out; }
   @keyframes pop-in { from { opacity: 0; transform: translateY(-12px) scale(0.97); } to { opacity: 1; transform: none; } }
 
