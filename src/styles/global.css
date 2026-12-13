@@ -74,35 +74,6 @@ h1 { font-size: clamp(3.5rem, 8vw, 6.25rem); letter-spacing: -0.075em; line-heig
 
 .label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
-.site-header {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin: 0 auto;
-  max-width: var(--max-width);
-  padding: 1.25rem 1.5rem;
-}
-
-.wordmark {
-  color: var(--accent-deep);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  text-decoration: none;
-}
-
-nav { display: flex; gap: 1.25rem; }
-
-nav a {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-nav a:hover,
-nav a[aria-current="page"] { color: var(--accent-deep); }
-
 :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 4px; }
 
 @keyframes blink {
@@ -124,6 +95,3 @@ nav a[aria-current="page"] { color: var(--accent-deep); }
   .cursor { animation: none; }
 }
 
-@media (max-width: 40rem) {
-  .site-header { padding: 1rem 1.1rem; }
-}

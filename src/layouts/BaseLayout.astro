@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import TerminalWindow from '../components/TerminalWindow.astro';
 
 interface Props {
   description: string;
@@ -8,6 +9,7 @@ interface Props {
 
 const { description, title } = Astro.props;
 const path = Astro.url.pathname;
+const active = path.startsWith('/projects') ? 'projects' : path.startsWith('/contact') ? 'contact' : 'home';
 ---
 
 <!doctype html>
@@ -22,16 +24,9 @@ const path = Astro.url.pathname;
   <body>
     <div class="wallpaper" aria-hidden="true"><i></i></div>
     <div class="desktop">
-      <div class="window">
-        <header class="site-header">
-          <a class="wordmark" href="/" aria-label="Jonah DePaz home">Jonah DePaz</a>
-          <nav aria-label="Main navigation">
-            <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
-            <a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>Projects</a>
-          </nav>
-        </header>
+      <TerminalWindow active={active}>
         <slot />
-      </div>
+      </TerminalWindow>
     </div>
   </body>
 </html>
