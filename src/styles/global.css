@@ -34,7 +34,37 @@
 
 html { scroll-behavior: smooth; }
 
-body { margin: 0; }
+body { background: var(--desktop-blue); margin: 0; min-height: 100vh; }
+
+/* Desktop wallpaper, fixed behind every window */
+.wallpaper { inset: 0; overflow: hidden; pointer-events: none; position: fixed; z-index: 0; }
+.wallpaper i {
+  animation: wallpaper-drift 40s ease-in-out infinite alternate;
+  background: url('/desktop/wallpaper.webp') center 70% / cover no-repeat;
+  inset: 0;
+  position: absolute;
+}
+
+@keyframes wallpaper-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.desktop { padding: 40px 20px 64px; position: relative; z-index: 1; }
+
+.window {
+  background: var(--term-bg);
+  border: 1px solid var(--term-border);
+  border-radius: 8px;
+  box-shadow: 0 30px 80px rgba(10, 30, 60, 0.5);
+  margin: 0 auto;
+  max-width: 1000px;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper i { animation: none; }
+}
 
 a { color: inherit; }
 
@@ -74,39 +104,6 @@ nav a:hover,
 nav a[aria-current="page"] { color: var(--accent-deep); }
 
 :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 4px; }
-
-.site-intro {
-  align-items: center;
-  background: var(--paper);
-  display: flex;
-  font-size: clamp(2.8rem, 8vw, 6rem);
-  font-weight: 700;
-  inset: 0;
-  justify-content: center;
-  letter-spacing: -0.075em;
-  position: fixed;
-  z-index: 10;
-}
-
-.site-intro-name { display: inline-block; transform-origin: left top; }
-
-.site-intro-cursor {
-  animation: blink 750ms steps(1) infinite;
-  color: var(--ink-soft);
-  display: inline-block;
-  font-weight: 400;
-  margin-left: 0.08em;
-}
-
-html.js body.has-intro .site-header,
-html.js body.has-intro main { opacity: 0; }
-
-html.js body.has-intro .site-header { pointer-events: none; }
-
-html.js body.intro-complete .site-header,
-html.js body.intro-complete main { opacity: 1; transition: opacity 250ms ease; }
-
-html.js body.intro-complete .site-header { pointer-events: auto; }
 
 @keyframes blink {
   50% { opacity: 0; }
