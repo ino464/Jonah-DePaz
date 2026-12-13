@@ -1,0 +1,48 @@
+---
+import AppIcon from './AppIcon.astro';
+// Icons on the desktop, behind every window. Clicking one opens that app; if it is already
+// running, the app closes and opens again fresh.
+---
+
+<div class="desktop-icons" role="group" aria-label="Desktop">
+  <button type="button" class="icon" data-launch="terminal">
+    <AppIcon app="terminal" size={44} />
+    <span>Terminal</span>
+  </button>
+  <button type="button" class="icon" data-launch="parrot">
+    <AppIcon app="parrot" size={44} />
+    <span>parrot.mp4</span>
+  </button>
+</div>
+
+<script>
+  for (const icon of document.querySelectorAll<HTMLButtonElement>('[data-launch]')) {
+    icon.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('desktop:launch', { detail: icon.dataset.launch }));
+    });
+  }
+</script>
+
+<style>
+  .desktop-icons { display: flex; gap: 28px; left: 50%; position: fixed; top: 45%; transform: translate(-50%, -50%); z-index: 5; }
+
+  .icon {
+    align-items: center;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    gap: 6px;
+    letter-spacing: 0;
+    padding: 8px 4px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    width: 84px;
+  }
+  .icon:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.22); }
+  .icon:focus-visible { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); outline: none; }
+</style>

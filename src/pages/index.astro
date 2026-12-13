@@ -64,6 +64,7 @@ if (!home) {
   // Types "cd jonah-depaz", pauses, types "whoami" and shows its output, then types the
   // wt command that opens the projects and contact tabs, then reveals the rest of the page.
   // The page is fully rendered in the HTML, so without JavaScript nothing is hidden.
+  // Opening Terminal again from the desktop or the taskbar replays it (`terminal:replay`).
   const TICK = 30;
   const root = document.documentElement;
   const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls', '#intro-start']
@@ -97,6 +98,7 @@ if (!home) {
     // The skip link vanishes with the intro, so hand its focus to the first link of the page.
     if (skipHadFocus) document.querySelector<HTMLElement>('.button-primary')?.focus();
     window.removeEventListener('keydown', onKey);
+    skipButton?.removeEventListener('click', finish);
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -120,10 +122,11 @@ if (!home) {
     return start + steps * every;
   };
 
-  if (cd && whoami && wt && ls && start && root.classList.contains('intro')) {
+  const play = () => {
+    if (!cd || !whoami || !wt || !ls || !start) return;
     for (const el of commands) {
       if (!el) continue;
-      el.dataset.full = el.textContent ?? '';
+      el.dataset.full ??= el.textContent ?? '';
       el.textContent = '';
     }
     const cdDone = type(cd, 1);
@@ -146,9 +149,20 @@ if (!home) {
     at(startDone + 16, finish);
     skipButton?.addEventListener('click', finish);
     window.addEventListener('keydown', onKey);
-  } else {
-    finish();
-  }
+  };
+
+  if (root.classList.contains('intro')) play();
+  else finish();
+
+  window.addEventListener('terminal:replay', () => {
+    timers.forEach(clearTimeout);
+    timers.length = 0;
+    parrotLaunched = false;
+    root.classList.remove('intro-whoami', 'intro-tabs', 'intro-ls', 'intro-files');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+    root.classList.add('intro');
+    play();
+  });
 </script>
 
 <style>

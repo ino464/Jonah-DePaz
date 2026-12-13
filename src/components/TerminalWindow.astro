@@ -48,6 +48,31 @@ const tabs = [
   </div>
 </div>
 
+<script>
+  import { getState, getWindow, resetPosition, setState } from '../scripts/windows';
+
+  // Opening Terminal (from the desktop, or the taskbar while it is closed) starts it fresh on
+  // home and replays the intro. If it is already open, it closes first and comes back new.
+  window.addEventListener('desktop:launch', (event) => {
+    if ((event as CustomEvent<string>).detail !== 'terminal') return;
+    const win = getWindow('terminal');
+    if (!win) return;
+    const start = () => {
+      if (window.location.pathname !== '/') {
+        window.location.href = '/';
+        return;
+      }
+      resetPosition(win);
+      setState(win, 'normal');
+      window.scrollTo(0, 0);
+      window.dispatchEvent(new CustomEvent('terminal:replay'));
+    };
+    if (getState(win) === 'closed') return start();
+    setState(win, 'closed');
+    window.setTimeout(start, 80);
+  });
+</script>
+
 <style>
   .titlebar { align-items: stretch; background: var(--term-chrome); display: flex; min-height: 48px; }
   /* Keep the tabs and buttons in view while a maximized terminal scrolls. */

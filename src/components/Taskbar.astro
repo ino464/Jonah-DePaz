@@ -43,9 +43,9 @@ import AppIcon from './AppIcon.astro';
       if (!win) return;
       const state = getState(win);
       if (state === 'closed') {
-        // Starting an app is up to the app itself (the player reloads its clip, for example).
+        // Starting an app is up to the app itself (the player reloads its clip, the terminal
+        // replays its intro).
         window.dispatchEvent(new CustomEvent('desktop:launch', { detail: id }));
-        if (getState(win) === 'closed' && id === 'terminal') setState(win, 'normal');
       } else if (state === 'minimized') restore(win);
       else if (win.classList.contains('is-focused')) setState(win, 'minimized');
       else focusWindow(win);
