@@ -1,90 +1,50 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import TerminalWindow from '../components/TerminalWindow.astro';
+import MediaPlayer from '../components/MediaPlayer.astro';
+import Taskbar from '../components/Taskbar.astro';
+import DesktopIcons from '../components/DesktopIcons.astro';
+import SnakeGame from '../components/SnakeGame.astro';
 
 interface Props {
   description: string;
-  showIntro?: boolean;
   title: string;
 }
 
-const { description, showIntro = false, title } = Astro.props;
+const { description, title } = Astro.props;
 const path = Astro.url.pathname;
+const active = path.startsWith('/projects') ? 'projects' : path.startsWith('/contact') ? 'contact' : 'home';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#090909" />
+    <meta name="theme-color" content="#3f86e6" />
     <title>{title}</title>
-    {showIntro && <script is:inline>document.documentElement.classList.add('js');</script>}
+    <ClientRouter />
   </head>
-  <body class:list={{ 'has-intro': showIntro }}>
-    <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Jonah DePaz home">Jonah DePaz</a>
-      <nav aria-label="Main navigation">
-        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Home</a>
-        <a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>Projects</a>
-      </nav>
-    </header>
-    <slot />
-    {showIntro && (
-      <div class="site-intro" aria-hidden="true" data-site-intro>
-        <span class="site-intro-name" data-intro-name></span><span class="site-intro-cursor">_</span>
-      </div>
-    )}
-    {showIntro && (
-      <script>
-        const intro = document.querySelector<HTMLElement>('[data-site-intro]');
-        const introName = document.querySelector<HTMLElement>('[data-intro-name]');
-        const wordmark = document.querySelector<HTMLElement>('.wordmark');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const name = 'Jonah DePaz';
-
-        const completeIntro = () => {
-          document.body.classList.add('intro-complete');
-          intro?.remove();
-          window.dispatchEvent(new CustomEvent('site:intro-complete'));
-        };
-
-        const moveToWordmark = () => {
-          if (!intro || !introName || !wordmark) return completeIntro();
-
-          const start = introName.getBoundingClientRect();
-          const end = wordmark.getBoundingClientRect();
-          const translateX = end.left - start.left;
-          const translateY = end.top - start.top;
-          const scale = end.width / start.width;
-
-          introName.animate(
-            [
-              { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-              { transform: `translate(${translateX}px, ${translateY}px) scale(${scale})`, opacity: 1 },
-            ],
-            { duration: 400, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
-          ).finished.then(completeIntro);
-        };
-
-        if (reducedMotion) {
-          if (introName) introName.textContent = name;
-          completeIntro();
-        } else {
-          let index = 0;
-          const type = () => {
-            if (!introName) return;
-            introName.textContent = name.slice(0, index);
-            index += 1;
-            if (index <= name.length) {
-              window.setTimeout(type, 55);
-            } else {
-              window.setTimeout(moveToWordmark, 120);
-            }
-          };
-          type();
-        }
-      </script>
-    )}
+  <body>
+    <script is:inline>window.siteStartPath = window.siteStartPath || location.pathname;</script>
+    <!-- Pages change without a reload (ClientRouter), so everything outside the terminal is kept
+         as is: the wallpaper, the desktop icons, open apps, the video and the taskbar. -->
+    <div class="wallpaper" aria-hidden="true" transition:persist="wallpaper"><i></i></div>
+    <div class="desktop">
+      <TerminalWindow active={active}>
+        <slot />
+      </TerminalWindow>
+    </div>
+    <div transition:persist="desktop-apps">
+      <DesktopIcons />
+      <MediaPlayer />
+      <SnakeGame />
+      <Taskbar />
+    </div>
+    <script>
+      import '../scripts/windows';
+    </script>
   </body>
 </html>

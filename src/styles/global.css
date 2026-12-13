@@ -12,6 +12,20 @@
   --accent: #d7af55;
   --accent-deep: #c79a3f;
   --max-width: 68rem;
+
+  /* Terminal desktop theme */
+  --term-bg: #0c0c0c;
+  --term-chrome: #202020;
+  --term-border: #3a3a3a;
+  --term-text: #cccccc;
+  --term-bright: #f2f2f2;
+  --term-dim: #8a857c;
+  --term-hover: #181715;
+  --desktop-blue: #3f86e6;
+  --danger: #c42b1c;
+  --font-terminal: "Cascadia Mono", "Cascadia Code", Consolas, "IBM Plex Mono", ui-monospace, monospace;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --taskbar-height: 48px;
   font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   color: var(--ink);
   background: var(--paper);
@@ -21,7 +35,61 @@
 
 html { scroll-behavior: smooth; }
 
-body { margin: 0; }
+body { background: var(--desktop-blue); margin: 0; min-height: 100vh; }
+
+/* Desktop wallpaper, fixed behind every window */
+.wallpaper { inset: 0; overflow: hidden; pointer-events: none; position: fixed; z-index: 0; }
+.wallpaper i {
+  animation: wallpaper-drift 40s ease-in-out infinite alternate;
+  background: url('/desktop/wallpaper.webp') center 70% / cover no-repeat;
+  inset: 0;
+  position: absolute;
+}
+
+@keyframes wallpaper-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.desktop { padding: 40px 20px 64px; position: relative; }
+
+.window {
+  background: var(--term-bg);
+  border: 1px solid var(--term-border);
+  border-radius: 8px;
+  box-shadow: 0 30px 80px rgba(10, 30, 60, 0.5);
+  margin: 0 auto;
+  max-width: 1000px;
+  overflow: hidden;
+  position: relative;
+  z-index: 20;
+}
+
+/* Window states and dragging, set by src/scripts/windows.ts */
+[data-window] { translate: var(--drag-x, 0px) var(--drag-y, 0px); }
+[data-window-state='maximized'] { translate: none; }
+[data-drag-handle] { -webkit-user-select: none; user-select: none; }
+.is-dragging { cursor: default; }
+.is-dragging * { pointer-events: none; }
+[data-window-state='minimized'], [data-window-state='closed'] { display: none !important; }
+.window[data-window-state='maximized'] {
+  border: 0;
+  border-radius: 0;
+  bottom: var(--taskbar-height, 0px);
+  left: 0;
+  max-width: none;
+  overflow: auto;
+  position: fixed;
+  right: 0;
+  top: 0;
+}
+.when-maximized { display: none; }
+[data-window-state='maximized'] .when-maximized { display: block; }
+[data-window-state='maximized'] .when-normal { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper i { animation: none; }
+}
 
 a { color: inherit; }
 
@@ -29,76 +97,24 @@ h1, h2, h3, p { margin-top: 0; }
 
 h1 { font-size: clamp(3.5rem, 8vw, 6.25rem); letter-spacing: -0.075em; line-height: 0.9; margin-bottom: 1.5rem; }
 
-.label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-
-.site-header {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin: 0 auto;
-  max-width: var(--max-width);
-  padding: 1.25rem 1.5rem;
-}
-
-.wordmark {
-  color: var(--accent-deep);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  text-decoration: none;
-}
-
-nav { display: flex; gap: 1.25rem; }
-
-nav a {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-nav a:hover,
-nav a[aria-current="page"] { color: var(--accent-deep); }
-
 :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 4px; }
-
-.site-intro {
-  align-items: center;
-  background: var(--paper);
-  display: flex;
-  font-size: clamp(2.8rem, 8vw, 6rem);
-  font-weight: 700;
-  inset: 0;
-  justify-content: center;
-  letter-spacing: -0.075em;
-  position: fixed;
-  z-index: 10;
-}
-
-.site-intro-name { display: inline-block; transform-origin: left top; }
-
-.site-intro-cursor {
-  animation: blink 750ms steps(1) infinite;
-  color: var(--ink-soft);
-  display: inline-block;
-  font-weight: 400;
-  margin-left: 0.08em;
-}
-
-html.js body.has-intro .site-header,
-html.js body.has-intro main { opacity: 0; }
-
-html.js body.has-intro .site-header { pointer-events: none; }
-
-html.js body.intro-complete .site-header,
-html.js body.intro-complete main { opacity: 1; transition: opacity 250ms ease; }
-
-html.js body.intro-complete .site-header { pointer-events: auto; }
 
 @keyframes blink {
   50% { opacity: 0; }
 }
 
-@media (max-width: 40rem) {
-  .site-header { padding: 1rem 1.1rem; }
+/* Solid block cursor used by terminal prompts */
+.cursor {
+  animation: blink 1s steps(1) infinite;
+  background: var(--accent);
+  display: inline-block;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  width: 0.6em;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor { animation: none; }
+}
+

@@ -1,0 +1,98 @@
+---
+import AppIcon from './AppIcon.astro';
+// The Windows-style taskbar. Each button controls the window with the same `data-window` id:
+// a closed app opens, a hidden one comes back, a background one comes to the front, and the
+// app already in front minimizes. The Media Player only gets a button once it has been opened,
+// and Snake (marked data-transient) only has one while it is running.
+---
+
+<nav class="taskbar" aria-label="Taskbar">
+  <button type="button" class="item" data-taskbar="terminal" aria-label="Terminal" title="Terminal">
+    <AppIcon app="terminal" />
+    <i aria-hidden="true"></i>
+  </button>
+  <button type="button" class="item" data-taskbar="parrot" aria-label="Media Player" title="Media Player" hidden>
+    <AppIcon app="parrot" />
+    <i aria-hidden="true"></i>
+  </button>
+  <button type="button" class="item" data-taskbar="snake" data-transient aria-label="Snake" title="Snake" hidden>
+    <AppIcon app="snake" size={24} />
+    <i aria-hidden="true"></i>
+  </button>
+</nav>
+
+<script>
+  import { focusWindow, getState, getWindow, restore, setState } from '../scripts/windows';
+
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-taskbar]')];
+
+  const render = () => {
+    for (const button of buttons) {
+      const win = getWindow(button.dataset.taskbar ?? '');
+      if (!win) continue;
+      const state = getState(win);
+      const running = state !== 'closed';
+      const visible = state === 'normal' || state === 'maximized';
+      // Once an app has been opened it stays on the taskbar, like a pinned app,
+      // unless it is transient and only shows while it runs.
+      if (running) button.hidden = false;
+      else if (button.hasAttribute('data-transient')) button.hidden = true;
+      button.classList.toggle('running', running);
+      button.classList.toggle('active', visible && win.classList.contains('is-focused'));
+      button.setAttribute('aria-pressed', String(visible && win.classList.contains('is-focused')));
+    }
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const id = button.dataset.taskbar ?? '';
+      const win = getWindow(id);
+      if (!win) return;
+      const state = getState(win);
+      if (state === 'closed') {
+        // Starting an app is up to the app itself (the player reloads its clip, the terminal
+        // replays its intro).
+        window.dispatchEvent(new CustomEvent('desktop:launch', { detail: id }));
+      } else if (state === 'minimized') restore(win);
+      else if (win.classList.contains('is-focused')) setState(win, 'minimized');
+      else focusWindow(win);
+    });
+  }
+
+  window.addEventListener('desktop:windows', render);
+  render();
+</script>
+
+<style>
+  .taskbar {
+    -webkit-backdrop-filter: blur(24px);
+    align-items: center;
+    backdrop-filter: blur(24px);
+    background: rgba(28, 28, 28, 0.82);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    bottom: 0;
+    display: flex;
+    gap: 4px;
+    height: var(--taskbar-height);
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    right: 0;
+    z-index: 60;
+  }
+
+  .item { align-items: center; background: none; border: 0; border-radius: 4px; cursor: pointer; display: flex; height: 40px; justify-content: center; padding: 0; position: relative; width: 40px; }
+  .item[hidden] { display: none; }
+  .item:hover { background: rgba(255, 255, 255, 0.08); }
+  .item.active { background: rgba(255, 255, 255, 0.06); }
+  .item:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+  /* The little line under a running app: grey, and wide and blue for the app in front. */
+  .item i { background: #9a9a9a; border-radius: 2px; bottom: 2px; display: none; height: 3px; left: 50%; position: absolute; transform: translateX(-50%); transition: width 150ms; width: 6px; }
+  .item.running i { display: block; }
+  .item.active i { background: #4cc2ff; width: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item i { transition: none; }
+  }
+</style>

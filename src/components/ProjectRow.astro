@@ -8,32 +8,35 @@ interface Props {
 const { project } = Astro.props;
 ---
 
-<article class="project" aria-labelledby={`project-${project.id}`}>
-  <div class="project-meta">
-    <p class="label">{project.data.year}</p>
-    <ul aria-label={`${project.data.title} technologies`}>
-      {project.data.technologies.map((technology) => <li>{technology}</li>)}
-    </ul>
-  </div>
-  <div class="project-details">
-    <h2 id={`project-${project.id}`}><a href={`/projects/${project.id}`}>{project.data.title}</a></h2>
-    <p class="summary">{project.data.summary}</p>
-  </div>
-</article>
+<a class="row" href={`/projects/${project.id}`}>
+  <span class="dim date">{project.data.year}</span>
+  <span class="name">{project.id}.md</span>
+  <span class="details">
+    <span class="summary">{project.data.summary}</span>
+    <span class="dim">{project.data.technologies.slice(0, 3).join(' · ')}</span>
+  </span>
+</a>
 
 <style>
-  .project { border-bottom: 1px solid var(--line); display: grid; gap: 2rem; grid-template-columns: 9rem 1fr; padding: 3rem 0; }
-  .project-meta > p { color: var(--accent-deep); margin-bottom: 1rem; }
-  .project-meta ul { color: var(--ink-soft); font-size: 0.78rem; line-height: 1.7; list-style: none; margin: 0; padding: 0; }
-  .project-details h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); letter-spacing: -0.06em; line-height: 1; margin-bottom: 0.8rem; }
-  .project-details h2 a { text-decoration: none; }
-  .project-details h2 a:hover { color: var(--accent); }
-  .summary { color: var(--ink); font-size: 1.08rem; line-height: 1.55; margin-bottom: 1rem; }
+  .row {
+    align-items: baseline;
+    border-radius: 4px;
+    color: inherit;
+    display: grid;
+    gap: 4px 20px;
+    grid-template-columns: 4.5rem 15rem minmax(0, 1fr);
+    padding: 10px 8px;
+    text-decoration: none;
+  }
+  .row:hover, .row:focus-visible { background: var(--term-hover); }
+  .row:hover .name { color: #f0cf7c; text-decoration: underline; }
+  .name { color: var(--accent); font-size: 16px; overflow-wrap: anywhere; text-underline-offset: 4px; }
+  .details { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .summary { color: #c9c5bd; font-size: 15px; line-height: 1.5; }
+  .dim { color: var(--term-dim); font-size: 13px; }
+
   @media (max-width: 40rem) {
-    .project { gap: 1rem; grid-template-columns: 1fr; padding: 2.25rem 0; }
-    .project-meta { align-items: center; display: flex; gap: 1rem; }
-    .project-meta > p { margin-bottom: 0; }
-    .project-meta ul { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .project-meta li:not(:last-child)::after { content: '·'; margin-left: 0.45rem; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .date { display: none; }
   }
 </style>

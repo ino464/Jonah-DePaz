@@ -1,6 +1,7 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Prompt from '../../components/Prompt.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -18,62 +19,68 @@ interface Props {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const links = [
-  { label: 'View project', href: project.data.links.demo },
-  { label: 'Source code', href: project.data.links.repository },
-  { label: 'Read more', href: project.data.links.article },
-].filter((link): link is { label: string; href: string } => Boolean(link.href));
+  { label: 'View project', href: project.data.links.demo, primary: true },
+  { label: 'Source code', href: project.data.links.repository, primary: false },
+  { label: 'Read more', href: project.data.links.article, primary: false },
+].filter((link): link is { label: string; href: string; primary: boolean } => Boolean(link.href));
 ---
 
 <BaseLayout title={`${project.data.title} | Jonah DePaz`} description={project.data.summary}>
   <main class="project-page">
-    <a class="back-link" href="/projects">← All projects</a>
+    <Prompt command={`type projects\\${project.id}.md`} />
+    <a class="back-link" href="/projects">← <span class="dim">cd ..</span> back to projects</a>
 
-    <header class="project-header">
-      <p class="label project-year">{project.data.year}</p>
-      <h1>{project.data.title}</h1>
-      <p class="project-summary">{project.data.summary}</p>
-      {links.length > 0 && (
-        <div class="project-links" aria-label={`${project.data.title} links`}>
-          {links.map((link) => <a href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
-        </div>
-      )}
-    </header>
+    <article>
+      <header>
+        <p class="year">{project.data.year}</p>
+        <h1>{project.data.title}</h1>
+        <p class="project-summary">{project.data.summary}</p>
+        {links.length > 0 && (
+          <div class="project-links" aria-label={`${project.data.title} links`}>
+            {links.map((link) => <a class:list={['button', { primary: link.primary }]} href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
+          </div>
+        )}
+      </header>
 
-    <div class="project-body">
-      <aside>
-        <p class="label">Built with</p>
-        <ul>
-          {project.data.technologies.map((technology) => <li>{technology}</li>)}
-        </ul>
-      </aside>
-      <article class="content"><Content /></article>
-    </div>
+      <p class="built-with">
+        <span class="dim">built with:</span>
+        {project.data.technologies.map((technology) => <span>{technology}</span>)}
+      </p>
+
+      <div class="content"><Content /></div>
+    </article>
   </main>
 </BaseLayout>
 
 <style>
-  .project-page { margin: 0 auto; max-width: var(--max-width); padding: 3rem 1.5rem 7rem; }
-  .back-link { color: var(--ink-soft); font-size: 0.82rem; font-weight: 600; text-decoration: none; }
-  .back-link:hover { color: var(--accent); }
-  .project-header { border-bottom: 1px solid var(--line); margin-top: 5rem; max-width: 50rem; padding-bottom: 3.5rem; }
-  .project-year, aside > p { color: var(--accent); }
-  h1 { font-size: clamp(3rem, 8vw, 6rem); }
-  .project-summary { color: var(--ink-soft); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.65; max-width: 42rem; }
-  .project-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
-  .project-links a { border-bottom: 1px solid var(--line); font-size: 0.85rem; font-weight: 700; padding-bottom: 0.2rem; text-decoration: none; }
-  .project-links a:hover { border-color: var(--accent); color: var(--accent); }
-  .project-body { display: grid; gap: 4rem; grid-template-columns: 10rem minmax(0, 42rem); padding-top: 4rem; }
-  aside > p { margin-bottom: 1rem; }
-  aside ul { color: var(--ink-soft); font-size: 0.8rem; line-height: 1.8; list-style: none; margin: 0; padding: 0; }
-  .content { color: var(--ink-soft); font-size: 1.05rem; line-height: 1.75; }
-  .content :global(p) { margin: 0 0 1.25rem; }
-  .content :global(h2), .content :global(h3) { color: var(--ink); letter-spacing: -0.04em; line-height: 1.1; margin: 2.5rem 0 1rem; }
+  .project-page { padding: 1rem 1.5rem 2.5rem; }
+  .dim { color: var(--term-dim); }
+
+  .back-link { color: var(--term-text); display: inline-block; font-size: 14px; line-height: 44px; text-decoration: none; white-space: pre; }
+  .back-link:hover { color: #f9f1a5; }
+
+  article { margin-top: 8px; }
+  .year { color: var(--accent); font-size: 12px; letter-spacing: 0.08em; margin: 0 0 6px; }
+  h1 { color: var(--term-bright); font-size: clamp(36px, 6vw, 56px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 12px; }
+  .project-summary { color: #c9c5bd; font-size: 18px; line-height: 1.6; margin: 0; max-width: 36em; }
+
+  .project-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .button { align-items: center; border: 1px solid #3a3732; border-radius: 6px; color: #f2f0eb; display: inline-flex; font-size: 14px; min-height: 44px; padding: 0 16px; text-decoration: none; }
+  .button:hover { border-color: var(--accent); color: var(--accent); }
+  .button.primary { background: var(--accent); border-color: var(--accent); color: #0a0a0a; }
+  .button.primary:hover { background: #f0cf7c; color: #0a0a0a; }
+
+  .built-with { border-bottom: 1px solid #24221f; border-top: 1px solid #24221f; color: #d9d6cf; display: flex; flex-wrap: wrap; font-size: 13px; gap: 8px 16px; margin: 28px 0 0; padding: 14px 0; }
+  .content { margin-top: 24px; }
+
+  .content { color: #c9c5bd; font-size: 17px; line-height: 1.7; max-width: 40em; }
+  .content :global(h2), .content :global(h3) { color: var(--term-bright); font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; margin: 32px 0 10px; }
+  .content :global(h2)::before { color: var(--term-dim); content: '## '; font-size: 16px; }
+  .content :global(h3)::before { color: var(--term-dim); content: '### '; font-size: 16px; }
+  .content :global(p) { margin: 0 0 16px; }
   .content :global(a) { color: var(--accent); text-underline-offset: 0.2em; }
+
   @media (max-width: 40rem) {
-    .project-page { padding: 2rem 1.1rem 5rem; }
-    .project-header { margin-top: 3.5rem; padding-bottom: 2.5rem; }
-    .project-body { gap: 2rem; grid-template-columns: 1fr; padding-top: 2.5rem; }
-    aside ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    aside li:not(:last-child)::after { content: '·'; margin-left: 0.5rem; }
+    .project-page { padding: 1rem 1.1rem 2rem; }
   }
 </style>

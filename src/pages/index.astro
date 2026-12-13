@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Prompt from '../components/Prompt.astro';
 
 const [home] = await getCollection('home');
 const featuredProjects = (await getCollection('projects'))
@@ -12,270 +13,263 @@ if (!home) {
 }
 ---
 
-<BaseLayout title={home.data.title} description={home.data.intro} showIntro>
+<BaseLayout title={home.data.title} description={home.data.intro}>
   <main>
-    <section class="hero" aria-labelledby="page-title">
-      <div class="hero-copy">
-        <p class="label eyebrow" data-hero-eyebrow>{home.data.tagline}</p>
-        <h1 id="page-title" aria-label="Jonah DePaz." data-typing-heading>
-          <span aria-hidden="true" data-typed-greeting></span><em aria-hidden="true" data-typed-name>Jonah DePaz.</em><span class="typing-cursor" aria-hidden="true">_</span>
-        </h1>
-        <p class="hero-intro" data-hero-intro>
-          <span class="intro-command" aria-hidden="true" data-intro-command>print(introduction)<span class="typing-cursor">_</span></span>
-          <span class="intro-text" data-intro-text>{home.data.intro}</span>
-        </p>
-        <div class="hero-actions" data-hero-actions>
-          <a class="button button-primary" href="#featured-projects">See my work <span aria-hidden="true">↓</span></a>
-          <a class="text-link" href={home.data.contact.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href={home.data.contact.linkedin} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+    <script is:inline data-astro-rerun>
+      // The intro plays when the site starts on home, or when Terminal is opened again. Coming
+      // back to home from another tab just shows the page. This runs before the page is shown.
+      (function () {
+        var w = window;
+        w.introPending = Boolean(w.replayIntro || (w.siteStartPath === '/' && !w.introPlayed));
+        w.introPlayed = true;
+        w.replayIntro = false;
+        if (w.introPending && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('intro');
+        }
+      })();
+    </script>
+    <div class="intro-banner">
+      <p>Jonah DePaz Portfolio [Version 2026.12]<br />(c) Jonah DePaz. All rights reserved.</p>
+      <button class="skip" type="button" data-skip-intro aria-keyshortcuts="Escape"><u>Skip intro</u> <span class="dim">(Esc)</span></button>
+      <Prompt command="cd jonah-depaz" path="" id="intro-cd" />
+    </div>
+
+    <section class="whoami" aria-labelledby="page-title">
+      <Prompt command="whoami" id="intro-whoami" />
+      <div class="whoami-output">
+        <p class="tagline"># {home.data.tagline}</p>
+        <h1 id="page-title">Jonah DePaz</h1>
+        <div class="actions">
+          <a class="button-primary" href="/projects">See my work →</a>
+          <a class="social" href={home.data.contact.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+            <img src="/desktop/github.png" alt="" width="26" height="26" class="invert" />
+          </a>
+          <a class="social" href={home.data.contact.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <img src="/desktop/linkedin.png" alt="" width="26" height="26" />
+          </a>
         </div>
       </div>
     </section>
 
-    <section class="projects" aria-labelledby="featured-projects">
-      <div class="section-heading">
-        <div>
-          <p class="label section-label">Selected work</p>
-          <h2 id="featured-projects">Featured projects</h2>
-        </div>
-        <a class="text-link" href="/projects">All projects <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="project-grid">
-        {featuredProjects.map((project, index) => (
-          <article class="project-card">
-            <div class:list={["project-number", `project-number-${index + 1}`]} aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
-            <div class="project-content">
-              <p class="label project-year">{project.data.year}</p>
-              <h3><a href={`/projects/${project.id}`}>{project.data.title}</a></h3>
-              <p>{project.data.summary}</p>
-              <ul aria-label={`${project.data.title} technologies`}>
-                {project.data.technologies.slice(0, 3).map((technology) => <li>{technology}</li>)}
-              </ul>
-            </div>
-          </article>
+    <Prompt command="wt -w 0 nt --title projects ; nt --title contact" id="intro-wt" class="wt-line" />
+
+    <section class="featured" aria-labelledby="featured-heading">
+      <Prompt command="ls featured" id="intro-ls" />
+      <p class="featured-heading" id="featured-heading">Featured projects</p>
+      <div class="files">
+        {featuredProjects.map((project) => (
+          <a class="file" href={`/projects/${project.id}`}>
+            <span class="file-name"><span class="file-icon" aria-hidden="true"></span>{project.id}.md</span>
+            <span class="file-summary">{project.data.summary}</span>
+          </a>
         ))}
       </div>
+      <a class="see-all" href="/projects">see all projects →</a>
     </section>
 
+    <Prompt command="start parrot.mp4" id="intro-start" class="start-line" />
+
   </main>
-  <div class="action-selection" aria-hidden="true" data-eyebrow-selection><span>↖</span></div>
-  <div class="action-selection" aria-hidden="true" data-action-selection><span>↖</span></div>
 </BaseLayout>
 
 <script>
-  const heading = document.querySelector<HTMLElement>('[data-typing-heading]');
-  const greeting = document.querySelector<HTMLElement>('[data-typed-greeting]');
-  const name = document.querySelector<HTMLElement>('[data-typed-name]');
-  const heroIntro = document.querySelector<HTMLElement>('[data-hero-intro]');
-  const introCommand = document.querySelector<HTMLElement>('[data-intro-command]');
-  const heroEyebrow = document.querySelector<HTMLElement>('[data-hero-eyebrow]');
-  const heroActions = document.querySelector<HTMLElement>('[data-hero-actions]');
-  const eyebrowSelection = document.querySelector<HTMLElement>('[data-eyebrow-selection]');
-  const actionSelection = document.querySelector<HTMLElement>('[data-action-selection]');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const commandText = introCommand?.childNodes[0]?.textContent ?? '';
+  // Types "cd jonah-depaz", pauses, types "whoami" and shows its output, types the wt command
+  // that opens the projects and contact tabs, types `ls featured` and shows the files, then
+  // types `start parrot.mp4`, which opens the Media Player.
+  // The page is fully rendered in the HTML, so without JavaScript nothing is hidden.
+  // Opening Terminal again from the desktop or the taskbar replays it (`terminal:replay`).
+  const TICK = 30;
+  const INTRO_CLASSES = ['intro', 'intro-whoami', 'intro-tabs', 'intro-ls', 'intro-files'];
+  const root = document.documentElement;
+  const timers: number[] = [];
+  const at = (tick: number, run: () => void) => timers.push(window.setTimeout(run, tick * TICK));
+  const launchParrot = () => window.dispatchEvent(new CustomEvent('desktop:launch', { detail: 'parrot' }));
 
-  if (introCommand && !reducedMotion) {
-    introCommand.childNodes[0]!.textContent = '';
-  }
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  cursor.setAttribute('aria-hidden', 'true');
 
-  const revealWithSelection = (
-    selection: HTMLElement | null,
-    targets: HTMLElement[],
-    reveal: () => void,
-  ) => {
-    if (reducedMotion || !selection || targets.length === 0) {
-      reveal();
-      return;
-    }
+  // Stops whatever intro is running, and returns a function that ends it (`finish`).
+  let stop = () => {};
 
-    const bounds = targets.map((target) => target.getBoundingClientRect());
-    const padding = 6;
-    const left = Math.min(...bounds.map((bound) => bound.left)) - padding;
-    const top = Math.min(...bounds.map((bound) => bound.top)) - padding;
-    const right = Math.max(...bounds.map((bound) => bound.right)) + padding;
-    const bottom = Math.max(...bounds.map((bound) => bound.bottom)) + padding;
-    const width = right - left;
-    const height = bottom - top;
+  // Sets up the intro for the home page that is showing now. Pages change without a reload,
+  // so this runs for each visit to home, with that visit's elements.
+  const setup = () => {
+    const page = document.querySelector<HTMLElement>('.whoami');
+    if (!page || page.dataset.introReady) return;
+    page.dataset.introReady = 'true';
+    stop();
 
-    selection.style.left = `${left}px`;
-    selection.style.top = `${top}px`;
-    selection.classList.add('is-active');
+    const commands = ['#intro-cd', '#intro-whoami', '#intro-wt', '#intro-ls', '#intro-start']
+      .map((id) => document.querySelector<HTMLElement>(`${id} [data-command]`));
+    const [cd, whoami, wt, ls, start] = commands;
+    const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-intro]');
+    let parrotPending = false;
 
-    const selectionAnimation = selection.animate(
-      [
-        { width: '12px', height: '12px' },
-        { width: `${width}px`, height: `${height}px` },
-      ],
-      { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' },
-    );
-    const cursor = selection.querySelector<HTMLElement>('span');
-    const cursorAnimation = cursor?.animate(
-      [
-        { transform: 'translate(0, 0)' },
-        { transform: `translate(${width - 12}px, ${height - 12}px)` },
-      ],
-      { duration: 250, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' },
-    );
-
-    Promise.all([selectionAnimation.finished, cursorAnimation?.finished]).then(() => {
-      selection.classList.add('is-released');
-      reveal();
-      window.setTimeout(() => selection.remove(), 130);
-    });
-  };
-
-  const revealEyebrow = () => {
-    revealWithSelection(eyebrowSelection, heroEyebrow ? [heroEyebrow] : [], () => {
-      heroEyebrow?.classList.add('eyebrow-ready');
-    });
-  };
-
-  const revealActions = () => {
-    const actions = heroActions ? [...heroActions.querySelectorAll<HTMLElement>('a')] : [];
-    revealWithSelection(actionSelection, actions, () => {
-      heroActions?.classList.add('actions-ready');
-    });
-  };
-
-  const typeIntroduction = () => {
-    if (!heroIntro || !introCommand) return;
-    heroIntro.classList.add('intro-command-active');
-    let index = 0;
-
-    const type = () => {
-      index += 1;
-      introCommand.childNodes[0]!.textContent = commandText.slice(0, index);
-      if (index < commandText.length) {
-        window.setTimeout(type, 28);
-      } else {
-        window.setTimeout(() => {
-          introCommand.classList.add('is-complete');
-          heroIntro.classList.add('intro-text-ready');
-        }, 140);
+    const finish = () => {
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      for (const el of commands) {
+        if (!el) continue;
+        el.textContent = el.dataset.full ?? el.textContent;
+        el.closest<HTMLElement>('.prompt')?.style.removeProperty('visibility');
       }
+      cursor.remove();
+      const skipHadFocus = document.activeElement === skipButton;
+      root.classList.remove(...INTRO_CLASSES);
+      // The skip link vanishes with the intro, so hand its focus to the first link of the page.
+      if (skipHadFocus) document.querySelector<HTMLElement>('.button-primary')?.focus();
+      window.removeEventListener('keydown', onKey);
+      skipButton?.removeEventListener('click', finish);
+      if (parrotPending) launchParrot();
+      parrotPending = false;
     };
 
-    type();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') finish();
+    };
+
+    // Shows the command's prompt and cursor at `showAt`, starts typing at `begin` with `perTick`
+    // characters every `every` ticks, and returns the tick it ends on.
+    const type = (el: HTMLElement, begin: number, perTick = 1, showAt = begin, every = 1) => {
+      const text = el.dataset.full ?? '';
+      const line = el.closest<HTMLElement>('.prompt');
+      if (line) line.style.visibility = 'hidden';
+      at(showAt, () => {
+        line?.style.removeProperty('visibility');
+        el.after(cursor);
+      });
+      const steps = Math.ceil(text.length / perTick);
+      for (let i = 1; i <= steps; i++) {
+        at(begin + i * every, () => { el.textContent = text.slice(0, i * perTick); });
+      }
+      return begin + steps * every;
+    };
+
+    const play = () => {
+      if (!cd || !whoami || !wt || !ls || !start) return finish();
+      timers.forEach(clearTimeout);
+      timers.length = 0;
+      parrotPending = true;
+      root.classList.remove(...INTRO_CLASSES);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+      root.classList.add('intro');
+      for (const el of commands) {
+        if (!el) continue;
+        el.dataset.full ??= el.textContent ?? '';
+        el.textContent = '';
+      }
+      const cdDone = type(cd, 1);
+      const whoamiDone = type(whoami, cdDone + 8);
+      const outputAt = whoamiDone + 5;
+      at(outputAt, () => {
+        cursor.remove();
+        root.classList.add('intro-whoami');
+      });
+      const wtDone = type(wt, outputAt + 10, 2);
+      at(wtDone + 6, () => root.classList.add('intro-tabs'));
+      // The ls prompt waits with a blinking cursor, types, then the heading and files appear together.
+      const lsAt = wtDone + 12;
+      at(lsAt, () => root.classList.add('intro-ls'));
+      type(ls, lsAt + 14, 1, lsAt);
+      const filesAt = lsAt + 31;
+      at(filesAt, () => root.classList.add('intro-files'));
+      // Half a second after the files, `start parrot.mp4` types at its own slower pace and opens the player.
+      const startDone = type(start, filesAt + 18, 1, filesAt, 2);
+      at(startDone + 16, finish);
+      skipButton?.addEventListener('click', finish);
+      window.addEventListener('keydown', onKey);
+    };
+
+    stop = () => {
+      parrotPending = false;
+      finish();
+    };
+    replay = play;
+
+    const w = window as Window & { introPending?: boolean };
+    if (w.introPending) {
+      w.introPending = false;
+      play();
+    } else {
+      finish();
+    }
   };
 
-  if (heading && greeting && name && !reducedMotion) {
-    const greetingText = greeting.textContent ?? '';
-    const nameText = name.textContent ?? '';
-    greeting.textContent = '';
-    name.textContent = '';
+  let replay = () => {};
 
-    const typeHeading = () => {
-      let index = 0;
-      const fullText = greetingText + nameText;
+  // Leaving home mid-intro ends it quietly, without opening the player.
+  document.addEventListener('astro:before-swap', () => {
+    stop();
+    stop = () => {};
+    replay = () => {};
+  });
+  document.addEventListener('astro:page-load', setup);
+  setup();
 
-      const type = () => {
-        index += 1;
-        greeting.textContent = fullText.slice(0, Math.min(index, greetingText.length));
-        name.textContent = fullText.slice(greetingText.length, index);
-
-        if (index < fullText.length) {
-          window.setTimeout(type, 40);
-        }
-      };
-
-      type();
-    };
-
-    const observeHeading = () => {
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry?.isIntersecting) return;
-          observer.disconnect();
-          typeHeading();
-        },
-        { threshold: 0.45 },
-      );
-      observer.observe(heading);
-    };
-
-    const startHeroAnimations = () => {
-      observeHeading();
-      window.setTimeout(revealEyebrow, 320);
-      window.setTimeout(typeIntroduction, 360);
-      window.setTimeout(revealActions, 410);
-    };
-
-    // Start right away when the page has no intro overlay, or once it has finished.
-    if (!document.body.classList.contains('has-intro') || document.body.classList.contains('intro-complete')) {
-      startHeroAnimations();
-    } else {
-      window.addEventListener('site:intro-complete', startHeroAnimations, { once: true });
-    }
-  }
-
-  if (reducedMotion) {
-    heroIntro?.classList.add('intro-text-ready');
-    revealEyebrow();
-    revealActions();
-  }
+  window.addEventListener('terminal:replay', () => replay());
 </script>
 
 <style>
-  main { overflow: hidden; }
+  .intro-banner, .whoami, .featured { padding-left: 1.5rem; padding-right: 1.5rem; }
 
-  .hero,
-  .projects { margin: 0 auto; max-width: var(--max-width); padding-left: 1.5rem; padding-right: 1.5rem; }
+  .intro-banner { padding-top: 1rem; }
+  .intro-banner p { color: var(--term-text); font-size: 15px; line-height: 1.5; margin: 0; }
+  .skip { background: none; border: 0; color: var(--term-text); cursor: pointer; display: none; font: inherit; font-size: 15px; min-height: 44px; padding: 0; }
+  .skip u { text-underline-offset: 3px; }
+  .skip:hover { color: #f9f1a5; }
+  .skip .dim { color: var(--term-dim); }
+  :global(html.intro) .skip { display: block; }
+  .intro-banner :global(#intro-cd) { margin-top: 18px; }
 
-  .hero { max-width: 55rem; padding-bottom: 8rem; padding-top: 8rem; }
+  /* While the intro types, each part stays hidden until its command has run. */
+  :global(html.intro:not(.intro-whoami)) .whoami-output,
+  :global(html.intro:not(.intro-whoami) .wt-line),
+  :global(html.intro:not(.intro-ls)) .featured,
+  :global(html.intro:not(.intro-files)) .featured-heading,
+  :global(html.intro:not(.intro-files)) .files,
+  :global(html.intro:not(.intro-files)) .see-all,
+  :global(html.intro:not(.intro-files) .start-line),
+  :global(html.intro .end-prompt) { visibility: hidden; }
+  :global(html.intro:not(.intro-tabs) .tab[data-spawned]) { display: none; }
 
-  .eyebrow, .section-label { color: var(--accent-deep); }
-  html.js .hero .eyebrow { display: inline-block; opacity: 0; transition: opacity 150ms ease; }
-  html.js .hero .eyebrow.eyebrow-ready { opacity: 1; }
+  :global(.wt-line) { padding: 0 1.5rem 1.5rem; }
+  :global(.start-line) { padding: 0 1.5rem 1.5rem; }
 
-  h1 { min-height: 0.9em; }
-  h1 em { color: var(--accent); font-family: inherit; font-style: normal; font-weight: 600; }
-  .typing-cursor { animation: blink 750ms steps(1) infinite; color: var(--accent); display: inline-block; font-weight: 400; margin-left: 0.04em; }
-  .hero-intro { color: var(--ink-soft); font-size: clamp(1.05rem, 2vw, 1.25rem); line-height: 1.6; max-width: 39rem; position: relative; }
-  .intro-command { display: none; }
-  html.js .hero-intro .intro-command { color: var(--accent); display: inline-block; left: 0; opacity: 0; position: absolute; top: 0; transition: opacity 150ms ease; }
-  html.js .hero-intro.intro-command-active .intro-command { opacity: 1; }
-  html.js .hero-intro .intro-command.is-complete { opacity: 0; }
-  html.js .hero-intro .intro-text { display: block; opacity: 0; transform: translateY(0.35rem); transition: opacity 150ms ease, transform 150ms ease; }
-  html.js .hero-intro.intro-text-ready .intro-text { opacity: 1; transform: translateY(0); }
-  .hero-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 2rem; }
-  html.js .hero-actions { opacity: 0; pointer-events: none; transform: translateY(0.35rem); transition: opacity 150ms ease, transform 150ms ease; }
-  html.js .hero-actions.actions-ready { opacity: 1; pointer-events: auto; transform: translateY(0); }
-  .button { border-radius: 99px; display: inline-flex; font-size: 0.92rem; font-weight: 700; gap: 0.6rem; padding: 0.85rem 1.2rem; text-decoration: none; }
-  .button-primary { background: var(--ink); color: var(--paper); }
-  .button-primary:hover { background: var(--accent-deep); }
-  .text-link { font-size: 0.92rem; font-weight: 700; text-underline-offset: 0.25em; }
-  .action-selection { display: none; }
-  html.js .action-selection.is-active { border: 1px dashed var(--accent); display: block; pointer-events: none; position: fixed; z-index: 6; }
-  html.js .action-selection.is-released { opacity: 0; transition: opacity 130ms ease; }
-  .action-selection span { background: var(--paper); color: var(--accent); font-size: 1.1rem; left: -0.3rem; line-height: 1; position: absolute; top: -1rem; }
+  .whoami { padding-bottom: 40px; padding-top: 4px; }
+  .whoami-output { margin-top: 1.5rem; }
+  .tagline { color: var(--accent); font-size: 14px; margin-bottom: 0.75rem; }
+  .whoami h1 { color: var(--term-bright); font-size: clamp(40px, 7vw, 64px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; margin-bottom: 1rem; }
 
-  .projects h2 { font-size: clamp(2rem, 4vw, 3.6rem); letter-spacing: -0.06em; line-height: 1; }
+  .actions { align-items: center; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .button-primary { align-items: center; background: var(--accent); border-radius: 6px; color: #0a0a0a; display: inline-flex; font-size: 14px; min-height: 44px; padding: 0 16px; text-decoration: none; }
+  .button-primary:hover { background: #f0cf7c; }
+  .social { align-items: center; display: inline-flex; height: 44px; justify-content: center; transition: transform 150ms; width: 36px; }
+  .social:hover { transform: translateY(-2px); }
+  .social img { display: block; }
+  .invert { filter: invert(1); }
 
-  .projects { border-top: 1px solid var(--line); padding-bottom: 6rem; padding-top: 6rem; }
-  .section-heading { align-items: end; display: flex; justify-content: space-between; margin-bottom: 2rem; }
-  .section-heading h2 { margin-bottom: 0; }
-  .project-grid { border-top: 1px solid var(--line); }
-  .project-card { border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 7rem 1fr; padding: 2rem 0; }
-  .project-number { color: var(--ink-soft); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; padding-top: 0.25rem; }
-  .project-content { max-width: 34rem; }
-  .project-year { color: var(--ink-soft); margin-bottom: 1rem; }
-  .project-content h3 { font-size: 1.65rem; letter-spacing: -0.05em; margin-bottom: 0.55rem; }
-  .project-content h3 a { text-decoration: none; }
-  .project-content h3 a:hover { color: var(--accent); }
-  .project-content p { color: var(--ink-soft); line-height: 1.5; }
-  .project-content ul { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; margin: 1rem 0 0; padding: 0; }
-  .project-content li { color: var(--ink-soft); font-size: 0.76rem; }
-  .project-content li:not(:last-child)::after { content: '·'; margin-left: 0.5rem; }
+  .featured { padding-bottom: 2.5rem; }
+  .featured-heading { color: var(--accent); font-size: 20px; font-weight: 600; margin: 16px 0 0; }
 
-  @media (max-width: 48rem) {
-    .hero { padding-bottom: 5rem; padding-top: 5rem; }
-    .project-card { grid-template-columns: 4rem 1fr; }
+  .files { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
+  .file { border: 1px solid #2a2a2a; border-radius: 6px; color: inherit; display: flex; flex-direction: column; gap: 6px; padding: 14px; text-decoration: none; }
+  .file:hover, .file:focus-visible { background: #141414; border-color: var(--accent); }
+  .file:hover .file-name { color: #f0cf7c; }
+  .file-name { align-items: center; color: var(--accent); display: flex; font-size: 16px; font-weight: 600; gap: 8px; }
+  .file-icon { border: 1.5px solid currentColor; border-radius: 2px; flex: none; height: 15px; width: 12px; }
+  .file-summary { color: #b7b3ab; font-size: 14px; line-height: 1.5; }
+
+  .see-all { color: var(--accent); display: inline-block; font-size: 13px; margin-top: 14px; text-decoration: none; }
+  .see-all:hover { text-decoration: underline; }
+
+  @media (max-width: 40rem) {
+    .intro-banner, .whoami, .featured, :global(.wt-line), :global(.start-line) { padding-left: 1.1rem; padding-right: 1.1rem; }
+    .files { grid-template-columns: 1fr; }
   }
 
-  @media (max-width: 32rem) {
-    .hero, .projects { padding-left: 1.1rem; padding-right: 1.1rem; }
-    .hero { min-height: auto; padding-bottom: 4rem; }
-    .section-heading { align-items: start; flex-direction: column; gap: 1rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .social { transition: none; }
+    .social:hover { transform: none; }
   }
 </style>
