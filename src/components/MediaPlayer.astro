@@ -224,11 +224,19 @@
   .player:not(.muted) .when-muted { display: none; }
   .repeat[aria-pressed='false'] { opacity: 0.45; }
 
+  /* On phones the player becomes a small picture-in-picture window above the taskbar, so it
+     never covers the terminal's tabs or the page being read. */
   @media (max-width: 40rem) {
-    .player { right: 16px; top: 16px; }
-    .controls { grid-template-columns: auto; }
-    .title, .right { display: none; }
+    .player:not([data-window-state='maximized']) { bottom: calc(var(--taskbar-height) + 12px); position: fixed; right: 12px; top: auto; width: min(250px, 64vw); }
+    .controls { grid-template-columns: auto; margin-top: 2px; }
+    .title, .right, .controls button.dim, .controls .repeat { display: none; }
     .middle { justify-content: center; }
+    .bottom { padding: 6px 10px; }
+    .timeline { gap: 8px; font-size: 10px; }
+    .controls .play-pause { height: 32px; width: 32px; }
+    .home-icon { display: none; }
+    .app-name { margin-left: 10px; white-space: nowrap; }
+    .window-buttons button { width: 36px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
