@@ -12,6 +12,19 @@
   --accent: #d7af55;
   --accent-deep: #c79a3f;
   --max-width: 68rem;
+
+  /* Terminal desktop theme */
+  --term-bg: #0c0c0c;
+  --term-chrome: #202020;
+  --term-border: #3a3a3a;
+  --term-text: #cccccc;
+  --term-bright: #f2f2f2;
+  --term-dim: #8a857c;
+  --term-hover: #181715;
+  --desktop-blue: #3f86e6;
+  --danger: #c42b1c;
+  --font-terminal: "Cascadia Mono", "Cascadia Code", Consolas, "IBM Plex Mono", ui-monospace, monospace;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   color: var(--ink);
   background: var(--paper);
@@ -97,6 +110,21 @@ html.js body.intro-complete .site-header { pointer-events: auto; }
 
 @keyframes blink {
   50% { opacity: 0; }
+}
+
+/* Solid block cursor used by terminal prompts */
+.cursor {
+  animation: blink 1s steps(1) infinite;
+  background: var(--accent);
+  display: inline-block;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  width: 0.6em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor { animation: none; }
 }
 
 @media (max-width: 40rem) {
