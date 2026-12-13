@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const [home] = await getCollection('home');
+
+if (!home) {
+  throw new Error('Missing content/home.md');
+}
+
+const { github, linkedin } = home.data.contact;
+const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace('linkedin.com/', '').replace(/\/$/, '');
+const links = [
+  { label: 'github', href: github },
+  { label: 'linkedin', href: linkedin },
+].filter((link): link is { label: string; href: string } => Boolean(link.href));
+---
+
+<BaseLayout
+  title="Contact | Jonah DePaz"
+  description="The best ways to reach Jonah DePaz."
+>
+  <main class="contact-page">
+    <h1>Say hello</h1>
+    <p class="comment"># the best ways to reach me</p>
+
+    <dl class="contact-list">
+      {links.map((link) => (
+        <div>
+          <dt>{link.label}</dt>
+          <dd><a href={link.href} target="_blank" rel="noreferrer">{shortUrl(link.href)} ↗</a></dd>
+        </div>
+      ))}
+    </dl>
+  </main>
+</BaseLayout>
+
+<style>
+  .contact-page { padding: 1rem 1.5rem 2.5rem; }
+  h1 { color: var(--term-bright); font-size: clamp(32px, 5vw, 48px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.1; margin: 0 0 4px; }
+  .comment { color: var(--term-dim); font-size: 13px; margin: 0 0 24px; }
+
+  .contact-list { display: grid; font-size: 16px; gap: 14px; margin: 0; }
+  .contact-list div { display: grid; gap: 16px; grid-template-columns: 7rem minmax(0, 1fr); }
+  dt { color: var(--term-dim); }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  dd a { color: var(--term-text); text-underline-offset: 0.2em; }
+  dd a:hover { color: var(--accent); }
+
+  @media (max-width: 40rem) {
+    .contact-page { padding: 1rem 1.1rem 2rem; }
+    .contact-list div { gap: 2px; grid-template-columns: 1fr; }
+  }
+</style>
