@@ -39,6 +39,8 @@ if (!home) {
       </div>
     </section>
 
+    <Prompt command="wt -w 0 nt --title projects ; nt --title contact" id="intro-wt" class="wt-line" />
+
     <section class="featured" aria-labelledby="featured-heading">
       <Prompt command="ls featured" />
       <p class="featured-heading" id="featured-heading">Featured projects</p>
@@ -57,12 +59,14 @@ if (!home) {
 </BaseLayout>
 
 <script>
-  // Types "cd jonah-depaz", pauses, types "whoami", then reveals the page.
+  // Types "cd jonah-depaz", pauses, types "whoami" and shows its output, then types the
+  // wt command that opens the projects and contact tabs, then reveals the rest of the page.
   // The page is fully rendered in the HTML, so without JavaScript nothing is hidden.
   const TICK = 30;
   const root = document.documentElement;
-  const cd = document.querySelector<HTMLElement>('#intro-cd [data-command]');
-  const whoami = document.querySelector<HTMLElement>('#intro-whoami [data-command]');
+  const commands = ['#intro-cd', '#intro-whoami', '#intro-wt']
+    .map((id) => document.querySelector<HTMLElement>(`${id} [data-command]`));
+  const [cd, whoami, wt] = commands;
   const skipButton = document.querySelector<HTMLButtonElement>('[data-skip-intro]');
   const timers: number[] = [];
 
@@ -70,38 +74,51 @@ if (!home) {
   cursor.className = 'cursor';
   cursor.setAttribute('aria-hidden', 'true');
 
+  const at = (tick: number, run: () => void) => timers.push(window.setTimeout(run, tick * TICK));
+
   const finish = () => {
     timers.forEach(clearTimeout);
-    if (cd) cd.textContent = cd.dataset.full ?? cd.textContent;
-    if (whoami) whoami.textContent = whoami.dataset.full ?? whoami.textContent;
-    document.querySelectorAll<HTMLElement>('#intro-cd, #intro-whoami').forEach((line) => { line.style.visibility = ''; });
+    for (const el of commands) {
+      if (!el) continue;
+      el.textContent = el.dataset.full ?? el.textContent;
+      el.closest<HTMLElement>('.prompt')?.style.removeProperty('visibility');
+    }
     cursor.remove();
-    root.classList.remove('intro');
-    root.classList.add('intro-done');
+    root.classList.remove('intro', 'intro-whoami', 'intro-tabs');
   };
 
-  const type = (el: HTMLElement, start: number) => {
+  // Shows the command's prompt at `start`, types `perTick` characters each tick, and returns the tick it ends on.
+  const type = (el: HTMLElement, start: number, perTick = 1) => {
     const text = el.dataset.full ?? '';
     const line = el.closest<HTMLElement>('.prompt');
     if (line) line.style.visibility = 'hidden';
-    timers.push(window.setTimeout(() => {
-      if (line) line.style.visibility = '';
+    at(start, () => {
+      line?.style.removeProperty('visibility');
       el.after(cursor);
-    }, start * TICK));
-    for (let i = 1; i <= text.length; i++) {
-      timers.push(window.setTimeout(() => { el.textContent = text.slice(0, i); }, (start + i) * TICK));
+    });
+    const steps = Math.ceil(text.length / perTick);
+    for (let i = 1; i <= steps; i++) {
+      at(start + i, () => { el.textContent = text.slice(0, i * perTick); });
     }
-    return start + text.length;
+    return start + steps;
   };
 
-  if (cd && whoami && root.classList.contains('intro')) {
-    for (const el of [cd, whoami]) {
+  if (cd && whoami && wt && root.classList.contains('intro')) {
+    for (const el of commands) {
+      if (!el) continue;
       el.dataset.full = el.textContent ?? '';
       el.textContent = '';
     }
     const cdDone = type(cd, 1);
     const whoamiDone = type(whoami, cdDone + 8);
-    timers.push(window.setTimeout(finish, (whoamiDone + 5) * TICK));
+    const outputAt = whoamiDone + 5;
+    at(outputAt, () => {
+      cursor.remove();
+      root.classList.add('intro-whoami');
+    });
+    const wtDone = type(wt, outputAt + 10, 2);
+    at(wtDone + 6, () => root.classList.add('intro-tabs'));
+    at(wtDone + 12, finish);
     skipButton?.addEventListener('click', finish);
   } else {
     finish();
@@ -118,12 +135,16 @@ if (!home) {
   :global(html.intro) .skip { display: block; }
   .intro-banner :global(#intro-cd) { margin-top: 18px; }
 
-  /* While the intro types, only the banner and the two commands show. */
-  :global(html.intro) .whoami-output,
+  /* While the intro types, each part stays hidden until its command has run. */
+  :global(html.intro:not(.intro-whoami)) .whoami-output,
+  :global(html.intro:not(.intro-whoami) .wt-line),
   :global(html.intro) .featured,
   :global(html.intro .end-prompt) { visibility: hidden; }
+  :global(html.intro:not(.intro-tabs) .tab[data-spawned]) { display: none; }
 
-  .whoami { padding-bottom: 2.5rem; padding-top: 4px; }
+  :global(.wt-line) { padding: 0 1.5rem 1.5rem; }
+
+  .whoami { padding-bottom: 40px; padding-top: 4px; }
   .whoami-output { margin-top: 1.5rem; }
   .tagline { color: var(--accent); font-size: 14px; margin-bottom: 0.75rem; }
   .whoami h1 { color: var(--term-bright); font-size: clamp(40px, 7vw, 64px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; margin-bottom: 1rem; }

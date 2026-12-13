@@ -18,7 +18,7 @@ const tabs = [
   <div class="titlebar">
     <nav class="tabs" aria-label="Main navigation">
       {tabs.map((tab) => (
-        <a class:list={['tab', { on: tab.id === active }]} href={tab.href} aria-current={tab.id === active ? 'page' : undefined}>
+        <a class:list={['tab', { on: tab.id === active }]} href={tab.href} aria-current={tab.id === active ? 'page' : undefined} data-spawned={tab.id !== 'home' ? '' : undefined}>
           <svg class="tab-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <rect x="1.5" y="2.5" width="13" height="11" rx="1" fill="#1a1a1a" stroke="#cfcfcf" />
             <path d="M1.5 5h13" stroke="#cfcfcf" />
